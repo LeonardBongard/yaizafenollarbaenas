@@ -68,23 +68,15 @@ public/              wird unverändert übernommen: Bilder, Schriften, Favicon
 assets-src/photos/   Ausgangsfotos
 scripts/             Bild-Aufbereitung, lokaler Server
 tests/               Prüfungen
-docs/                Anforderungen und offene Entscheidungen
+docs/                Launch-Liste, Übersichten, Entwürfe für später
 ```
 
 ## Veröffentlichung
 
-Zwei Repositories, damit nur öffentlich ist, was ein Browser ohnehin sieht:
-
-- **Dieses Repository ist privat:** Quellcode, Originalfotos, Notizen, Tests.
-- **Das öffentliche Repository** enthält nur die gebaute Seite (`dist/`) als
-  einen einzigen Stand ohne Verlauf. GitHub Pages liefert sie aus.
-
-`bash scripts/veroeffentlichen.sh` schiebt `dist/` hinüber und bricht ab, wenn
-dort etwas liegt, das kein Browser braucht. Zwei Workflows in
-`.github/workflows/` rufen es auf:
+GitHub Pages, über zwei Workflows in `.github/workflows/`:
 
 - `veroeffentlichen.yml` baut, prüft und veröffentlicht bei jedem Push auf
-  `main`, jede Nacht und auf Knopfdruck. Braucht das Secret `DEPLOY_KEY`.
+  `main`, jede Nacht und auf Knopfdruck.
 - `termin.yml` ändert einen Termin (Formular bei GitHub oder
   `gh workflow run termin.yml -f befehl=move -f id=… -f datum=…`), prüft und
   veröffentlicht.
@@ -94,7 +86,9 @@ z. B. `https://NAME.goatcounter.com/count`) und `FORM_ENDPOINT`
 (Formulardienst). Ohne Formulardienst übergibt das Kontaktformular die fertige
 Nachricht an das Postfach der Besucherin.
 
-Von Hand, ohne GitHub Actions: `npm test && node build.mjs && bash scripts/veroeffentlichen.sh`.
+In der Testphase ist dieses Repository öffentlich. Für später liegt
+`scripts/veroeffentlichen.sh` bereit: Es schiebt nur die gebaute Seite in ein
+zweites, öffentliches Repository, damit der Quellcode privat werden kann.
 
 Fassungen: Tag `v2-basis` ist Yaizas Entwurf als Website (Rückfall), Tag
 `v2-praxis` die Fassung mit den Funktionen. Entwürfe für später:

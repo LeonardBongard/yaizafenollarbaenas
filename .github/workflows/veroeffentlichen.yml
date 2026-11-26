@@ -1,14 +1,12 @@
-# Baut die Seite, prüft sie mit allen Tests und veröffentlicht das Ergebnis im
-# öffentlichen Repository, aus dem GitHub Pages die Seite ausliefert.
-# Dieses Repository (Quellcode, Originalfotos, Notizen) ist privat.
-#
+# Baut die Seite, prüft sie mit allen Tests und veröffentlicht sie auf GitHub Pages.
 # Läuft bei jedem Push auf main, jede Nacht (damit vergangene Termine nach
 # „Bisher“ wandern) und auf Knopfdruck.
 #
-# Braucht das Secret DEPLOY_KEY: der private Teil eines Schlüssels, dessen
-# öffentlicher Teil im öffentlichen Repository als Deploy Key mit Schreibrecht
-# hinterlegt ist. Optional unter Settings → Variables: ANALYTICS_ENDPOINT,
-# FORM_ENDPOINT.
+# Voraussetzung: Settings → Pages → Source: „GitHub Actions“.
+# Optional unter Settings → Variables: ANALYTICS_ENDPOINT, FORM_ENDPOINT.
+#
+# Für später, wenn der Quellcode privat werden soll: scripts/veroeffentlichen.sh
+# schiebt nur die gebaute Seite in ein zweites, öffentliches Repository.
 name: Website veröffentlichen
 
 on:
@@ -18,19 +16,18 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
   workflow_call:
-    secrets:
-      DEPLOY_KEY:
-        required: true
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: veroeffentlichen
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  veroeffentlichen:
+  bauen:
     runs-on: ubuntu-latest
     env:
       ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
@@ -49,12 +46,16 @@ jobs:
         run: npm test
       - name: Endgültiger Bau
         run: node build.mjs
-      - name: Ins öffentliche Repository
-        env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy
-          chmod 600 ~/.ssh/deploy
-          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          bash scripts/veroeffentlichen.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

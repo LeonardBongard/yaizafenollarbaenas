@@ -3,14 +3,13 @@ dist/
 .DS_Store
 ._*
 
-# Raw input from the customer (PDF print of her draft). It shows a private
-# phone number on a flyer, and this repository is public.
+# Raw input from the customer
 static/input_raw/
 
 # Local test output
 tests/.out/
 
-# Review boards: contain screenshots of the old site with private contact data
+# Review boards
 docs/gate-*/
 
 # Launch list: photos and rendered boards are generated (tests/audit-*.mjs)
@@ -21,3 +20,6 @@ docs/launch-audit/*.jpg
 # Rendered boards and their photos are generated
 docs/**/*.jpg
 docs/**/img/
+
+# Internal notes
+docs/intern/
