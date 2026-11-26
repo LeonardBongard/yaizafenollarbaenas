@@ -73,22 +73,28 @@ docs/                Anforderungen und offene Entscheidungen
 
 ## Veröffentlichung
 
-GitHub Pages, über zwei Workflows in `.github/workflows/`:
+Zwei Repositories, damit nur öffentlich ist, was ein Browser ohnehin sieht:
+
+- **Dieses Repository ist privat:** Quellcode, Originalfotos, Notizen, Tests.
+- **Das öffentliche Repository** enthält nur die gebaute Seite (`dist/`) als
+  einen einzigen Stand ohne Verlauf. GitHub Pages liefert sie aus.
+
+`bash scripts/veroeffentlichen.sh` schiebt `dist/` hinüber und bricht ab, wenn
+dort etwas liegt, das kein Browser braucht. Zwei Workflows in
+`.github/workflows/` rufen es auf:
 
 - `veroeffentlichen.yml` baut, prüft und veröffentlicht bei jedem Push auf
-  `main`, jede Nacht und auf Knopfdruck.
+  `main`, jede Nacht und auf Knopfdruck. Braucht das Secret `DEPLOY_KEY`.
 - `termin.yml` ändert einen Termin (Formular bei GitHub oder
   `gh workflow run termin.yml -f befehl=move -f id=… -f datum=…`), prüft und
   veröffentlicht.
 
-Einmalig: Settings → Pages → Source auf „GitHub Actions“ stellen. Optional
-unter Settings → Variables: `ANALYTICS_ENDPOINT` (Besucherzählung, z. B.
-`https://NAME.goatcounter.com/count`) und `FORM_ENDPOINT` (Formulardienst).
-Ohne Formulardienst übergibt das Kontaktformular die fertige Nachricht an das
-Postfach der Besucherin.
+Optional unter Settings → Variables: `ANALYTICS_ENDPOINT` (Besucherzählung,
+z. B. `https://NAME.goatcounter.com/count`) und `FORM_ENDPOINT`
+(Formulardienst). Ohne Formulardienst übergibt das Kontaktformular die fertige
+Nachricht an das Postfach der Besucherin.
 
-Die Workflows sind geschrieben, aber noch nie auf GitHub gelaufen. Zurzeit
-liefert Pages den Stand von `main` aus, also die alte Seite.
+Von Hand, ohne GitHub Actions: `npm test && node build.mjs && bash scripts/veroeffentlichen.sh`.
 
 Fassungen: Tag `v2-basis` ist Yaizas Entwurf als Website (Rückfall), Tag
 `v2-praxis` die Fassung mit den Funktionen. Entwürfe für später:

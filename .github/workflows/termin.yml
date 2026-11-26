@@ -36,8 +36,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: termine
@@ -79,3 +77,5 @@ jobs:
   veroeffentlichen:
     needs: aendern
     uses: ./.github/workflows/veroeffentlichen.yml
+    secrets:
+      DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
