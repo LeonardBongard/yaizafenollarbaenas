@@ -59,6 +59,16 @@ async function loadAll(page) {
       window.scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 40));
     }
+    // On a phone some pictures lie further along a row that is swiped sideways.
+    for (const row of document.querySelectorAll('.swipe-row')) {
+      if (row.scrollWidth <= row.clientWidth) continue;
+      row.scrollIntoView({ block: 'center', behavior: 'instant' });
+      for (let x = 0; x < row.scrollWidth; x += 250) {
+        row.scrollTo({ left: x, behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      row.scrollTo({ left: 0, behavior: 'instant' });
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
     const loaded = (i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 8000); });
     await Promise.all([...document.images].map((i) => (i.complete ? null : loaded(i))));
@@ -141,11 +151,14 @@ try {
     await page.keyboard.press('Enter');
     const dialog = page.locator('dialog.lightbox');
     if (!(await dialog.evaluate((d) => d.open))) fail('Bild groß', 'öffnet sich nicht mit Enter');
-    await page.waitForFunction(() => document.querySelector('dialog.lightbox img').naturalWidth > 0);
-    const before = await dialog.locator('img').getAttribute('src');
+    const shown = '.lightbox-slide[data-current] img';
+    await page.waitForFunction((sel) => document.querySelector(sel).naturalWidth > 0, shown);
+    const before = await dialog.locator(shown).getAttribute('src');
     await page.keyboard.press('ArrowRight');
-    if ((await dialog.locator('img').getAttribute('src')) === before) fail('Bild groß', 'Pfeiltaste wechselt das Bild nicht');
-    await page.waitForFunction(() => document.querySelector('dialog.lightbox img').naturalWidth > 0);
+    if ((await dialog.locator(shown).getAttribute('src')) === before) fail('Bild groß', 'Pfeiltaste wechselt das Bild nicht');
+    await page.waitForFunction((sel) => document.querySelector(sel).naturalWidth > 0, shown);
+    // the row of pictures has arrived at the second one
+    await page.waitForFunction(() => { const t = document.querySelector('.lightbox-track'); return Math.abs(t.scrollLeft - t.clientWidth) < 2; }, null, { timeout: 5000 }).catch(() => fail('Bild groß', 'das zweite Bild kommt nicht ins Bild'));
     await page.evaluate(axeSource);
     const axe = await page.evaluate(() => window.axe.run(document.querySelector('dialog.lightbox'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
     for (const v of axe.violations) fail('Bild groß', `axe ${v.id}: ${v.help}`);

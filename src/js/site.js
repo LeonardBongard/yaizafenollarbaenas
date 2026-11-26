@@ -224,7 +224,48 @@
     if (empty && left === 0) empty.hidden = false;
   }
 
-  // ---- Enlarged pictures
+  // ---- Rows of pictures that are swiped sideways on a phone: show how far
+  // along the visitor is ("3 / 8" and a line). The swiping itself is CSS.
+  document.querySelectorAll('[data-swipe]').forEach(function (box) {
+    var row = box.firstElementChild;
+    var items = Array.prototype.slice.call(row.children);
+    var strip = box.getAttribute('data-swipe') === 'strip';
+    var meta = document.createElement('div');
+    meta.className = 'swipe-meta';
+    meta.setAttribute('aria-hidden', 'true');
+    meta.hidden = true;
+    meta.innerHTML = '<span class="swipe-count"></span><span class="swipe-bar"><span></span></span>';
+    box.appendChild(meta);
+    var count = meta.querySelector('.swipe-count');
+    var thumb = meta.querySelector('.swipe-bar span');
+    var waiting = false;
+    function update() {
+      waiting = false;
+      var over = row.scrollWidth - row.clientWidth;
+      meta.hidden = over < 8;
+      if (meta.hidden) return;
+      var seen = row.clientWidth / row.scrollWidth;
+      thumb.style.width = (seen * 100) + '%';
+      thumb.style.left = (row.scrollLeft / over * (1 - seen) * 100) + '%';
+      if (strip) { count.textContent = items.length + ' Bilder'; return; }
+      // The picture in front is the first one whose middle is still on screen.
+      var left = row.getBoundingClientRect().left;
+      var current = items.length - 1;
+      for (var i = 0; i < items.length; i += 1) {
+        var r = items[i].getBoundingClientRect();
+        if (r.left + r.width / 2 > left) { current = i; break; }
+      }
+      count.textContent = (current + 1) + ' / ' + items.length;
+    }
+    function soon() { if (!waiting) { waiting = true; requestAnimationFrame(update); } }
+    row.addEventListener('scroll', soon, { passive: true });
+    window.addEventListener('resize', soon);
+    update();
+  });
+
+  // ---- Enlarged pictures: every picture of the page side by side in a row
+  // that snaps, so a swipe moves it with the finger. Buttons and arrow keys
+  // scroll the same row.
   var links = Array.prototype.slice.call(document.querySelectorAll('a[data-zoom]'));
   if (!links.length || typeof HTMLDialogElement === 'undefined') return;
 
@@ -239,27 +280,74 @@
     '<button type="button" data-next aria-label="Nächstes Bild">→</button>' +
     '<button type="button" data-close>Schließen</button>' +
     '</div></div>' +
-    '<div class="lightbox-stage"><img alt=""></div>' +
+    '<div class="lightbox-track" role="group" aria-label="Bilder" tabindex="0"></div>' +
     '<p class="lightbox-caption"></p>' +
     '</div>';
   document.body.appendChild(dialog);
 
-  var img = dialog.querySelector('img');
+  // (not "track": that is the statistics function above)
+  var reel = dialog.querySelector('.lightbox-track');
   var caption = dialog.querySelector('.lightbox-caption');
   var count = dialog.querySelector('.lightbox-count');
-  var index = 0;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slides = links.map(function (link) {
+    var thumb = link.querySelector('img');
+    var slide = document.createElement('div');
+    slide.className = 'lightbox-slide';
+    slide.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.setAttribute('alt', thumb ? thumb.getAttribute('alt') : '');
+    slide.appendChild(img);
+    reel.appendChild(slide);
+    return slide;
+  });
+  var index = -1;
+  var target = null; // where a button press is scrolling to
+  var arriving = 0;
   var opener = null;
 
-  function show(i) {
-    index = (i + links.length) % links.length;
-    var link = links[index];
-    var thumb = link.querySelector('img');
-    var alt = thumb ? thumb.getAttribute('alt') : '';
-    img.setAttribute('src', link.getAttribute('href'));
-    img.setAttribute('alt', alt);
-    caption.textContent = alt;
-    count.textContent = 'Bild ' + (index + 1) + ' von ' + links.length;
+  // A picture is only fetched when it is shown or next to the one shown.
+  function load(i) {
+    var slide = slides[i];
+    if (!slide) return;
+    var img = slide.firstChild;
+    if (!img.getAttribute('src')) img.setAttribute('src', links[i].getAttribute('href'));
   }
+
+  function mark(i) {
+    if (i === index) return;
+    if (slides[index]) { slides[index].removeAttribute('data-current'); slides[index].setAttribute('aria-hidden', 'true'); }
+    index = i;
+    slides[i].setAttribute('data-current', '');
+    slides[i].removeAttribute('aria-hidden');
+    load(i - 1); load(i); load(i + 1);
+    caption.textContent = slides[i].firstChild.getAttribute('alt');
+    count.textContent = 'Bild ' + (i + 1) + ' von ' + links.length;
+  }
+
+  // Go to a picture. From the last one "next" starts again at the first.
+  function show(i, glide) {
+    var to = (i + links.length) % links.length;
+    var near = Math.abs(to - index) === 1;
+    var left = to * reel.clientWidth;
+    mark(to);
+    // While the row is on its way there, positions in between do not count.
+    target = Math.abs(reel.scrollLeft - left) < 2 ? null : to;
+    clearTimeout(arriving);
+    arriving = setTimeout(function () { target = null; }, 900);
+    reel.scrollTo({ left: left, behavior: glide && near && !calm ? 'smooth' : 'auto' });
+  }
+
+  reel.addEventListener('scroll', function () {
+    if (!dialog.open || !reel.clientWidth) return;
+    var i = Math.max(0, Math.min(links.length - 1, Math.round(reel.scrollLeft / reel.clientWidth)));
+    if (target !== null) {
+      if (i === target) target = null;
+      return;
+    }
+    mark(i);
+  }, { passive: true });
+  window.addEventListener('resize', function () { if (dialog.open) show(index, false); });
 
   links.forEach(function (link, i) {
     link.addEventListener('click', function (e) {
@@ -267,37 +355,44 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
       opener = link;
-      show(i);
       dialog.showModal();
+      show(i, false);
       dialog.querySelector('[data-close]').focus();
     });
   });
 
-  dialog.querySelector('[data-prev]').addEventListener('click', function () { show(index - 1); });
-  dialog.querySelector('[data-next]').addEventListener('click', function () { show(index + 1); });
+  dialog.querySelector('[data-prev]').addEventListener('click', function () { show(index - 1, true); });
+  dialog.querySelector('[data-next]').addEventListener('click', function () { show(index + 1, true); });
   dialog.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
   // Close on the dark area around the picture, not on the picture: people tap
   // a flyer to zoom into it.
-  dialog.querySelector('.lightbox-stage').addEventListener('click', function (e) {
-    if (e.target !== img) dialog.close();
+  reel.addEventListener('click', function (e) {
+    if (e.target.tagName !== 'IMG') dialog.close();
   });
   dialog.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') show(index - 1);
-    if (e.key === 'ArrowRight') show(index + 1);
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    show(index + (e.key === 'ArrowRight' ? 1 : -1), true);
   });
-  // Swipe left or right on a touch screen.
-  var startX = null;
-  dialog.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  // A finger on the row takes over from a running button scroll; a swipe
+  // straight down closes, as in the phone's own photo app.
+  var start = null;
+  reel.addEventListener('wheel', function () { target = null; }, { passive: true });
+  dialog.addEventListener('touchstart', function (e) {
+    target = null;
+    start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
   dialog.addEventListener('touchend', function (e) {
-    if (startX === null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    startX = null;
+    if (!start) return;
+    var dx = e.changedTouches[0].clientX - start.x;
+    var dy = e.changedTouches[0].clientY - start.y;
+    start = null;
     // Not while the visitor has zoomed in with two fingers.
     if (window.visualViewport && window.visualViewport.scale > 1.05) return;
-    if (Math.abs(dx) > 60) show(index + (dx < 0 ? 1 : -1));
+    if (dy > 90 && Math.abs(dx) < 50) dialog.close();
   });
   dialog.addEventListener('close', function () {
-    img.removeAttribute('src');
+    target = null;
     if (opener) opener.focus();
   });
 })();

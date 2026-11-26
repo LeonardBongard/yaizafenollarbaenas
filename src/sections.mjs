@@ -55,8 +55,8 @@ const termin = (ctx, t, archive = false) => html`<li id="${t.id}" class="termin$
 <span class="termin-place">${t.place}${t.address ? html`<span class="termin-address">${t.address}</span>` : ''}</span>
 </li>`;
 
-const termineList = (ctx, list) => html`
-<ul class="termine-list" data-termine>
+const termineList = (ctx, list, short = false) => html`
+<ul class="termine-list${short ? ' termine-list--kurz' : ''}" data-termine>
 ${list.map((t) => termin(ctx, t))}
 </ul>
 <p class="termine-empty"${list.length ? html` hidden` : ''} data-termine-empty>Im Moment stehen keine öffentlichen Termine an. Für Konzerte, Workshops oder Unterricht <a href="${ctx.href('kontakt')}">schreib mir gern</a>.</p>`;
@@ -68,8 +68,8 @@ export const termineSection = (ctx) => html`
 <p class="kicker">Demnächst</p>
 ${heading(ctx.h, 'section-title section-title--small', 'Termine', 'termine')}
 </div>
-${termineList(ctx, upcoming())}
-${ctx.variant === 'multi' ? html`<a class="more-link" href="${ctx.root}termine/">Alle Termine und Kalender</a>` : ''}
+${termineList(ctx, upcoming(), ctx.variant === 'multi')}
+${ctx.variant === 'multi' ? html`<a class="more-link" href="${ctx.root}termine/">Alle${upcoming().length > 3 ? html`<span class="only-phone"> ${upcoming().length}</span>` : ''} Termine und Kalender</a>` : ''}
 </section>`;
 
 // The Termine page: what is coming, how to get it into a calendar, what has been.
@@ -185,13 +185,15 @@ ${zoom(ctx, 'licht-malerei', { alt: 'Yaiza spielt Flöte im Lichterkreis, danebe
 </div>
 </div>
 
-<div class="cards">
+<div class="swipe" data-swipe>
+<div class="cards swipe-row">
 ${figure(ctx, { img: 'flambingo-sinfonie', alt: 'Yaiza staunt im pinken Kostüm bei einem Kinderkonzert', ratio: '4x3', pos: [70, 30], title: 'Die Flambingo-Sinfonie', text: 'Mehrere Flamingos, ein Bingo-Spiel und am Ende ein gemeinsames Konzert. Dr. Hoch’s Konservatorium, 2022.' })}
 ${figure(ctx, { img: 'muellmonster-konzert', alt: 'Vier kostümierte Musikerinnen und Musiker sitzen mit Ukulele, Besen und Rohren am Bühnenrand', ratio: '4x3', title: 'Das Müllmonster-Konzert', text: 'Kinderkonzert im Ensemble. Seit 2023 unter anderem in der Alten Oper Frankfurt (Fratopia, Kindertag), an Dr. Hoch’s Konservatorium (Musikmonat Mai, Tag der offenen Tür) und beim Musikfestival in Alzenau, November 2025.' })}
 ${figure(ctx, { img: 'wichtelgeschichte', alt: 'Vier Musikerinnen und Musiker in Wichtelkostümen mit Weihnachtsdekoration', ratio: '4x3', title: 'Eine Wichtelgeschichte', text: 'Weihnachtliches Kinderkonzert im Ensemble. Dr. Hoch’s Konservatorium, Dezember 2023.' })}
 ${figure(ctx, { img: 'mittendrin', alt: 'Blick aus dem Publikum auf ein Kinderkonzert mit pinken Regenschirmen', ratio: '4x3', title: 'Mittendrin', text: 'Konzerte zum Mitmachen, ganz nah am Publikum' })}
 ${figure(ctx, { img: 'duo-wenjun-qiu', alt: 'Yaiza im blau karierten Kleid neben Wenjun Qiu im Löwenkostüm mit Gitarre', ratio: '4x3', pos: [50, 8], title: 'Im Duo mit Wenjun Qiu', text: html`Gitarre und Gesang: Konzerte für die ganze Familie, hier zu unserem Cover von „<span lang="en">Somewhere Over the Rainbow</span>“.` })}
 ${figure(ctx, { img: 'moderation', alt: 'Yaiza moderiert eine Konzerteinführung vor einer Projektion', ratio: '4x3', pos: [80, 50], title: 'Moderation', text: 'Konzerteinführung für das Monet Quintett, Hochschule für Musik Detmold, Oktober 2026' })}
+</div>
 </div>
 </div>
 </section>`;
@@ -218,7 +220,8 @@ ${offer('Ferienprogramme', html`Zum Beispiel einwöchige Workshops mit Aufführu
 <a class="button button--after-list" href="${ctx.href('kontakt')}">Kontakt aufnehmen</a>
 <div class="stack-16">
 ${heading(ctx.h + 1, 'sub-title', 'Aus dem Unterricht')}
-<div class="thumbs">
+<div class="swipe" data-swipe="strip">
+<div class="thumbs swipe-row">
 ${thumb(ctx, 'unterricht-xylophone', 'Xylophone und Metallophone liegen an einem blauen Tuch auf dem Boden')}
 ${thumb(ctx, 'unterricht-boomwhacker-malen', 'Zwei Kinder malen Boomwhackers aus, daneben stehen die bunten Röhren mit Tüchern')}
 ${thumb(ctx, 'unterricht-klangbausteine', 'Bunte Klangbausteine neben handgeschriebenen Rhythmuskarten')}
@@ -227,6 +230,7 @@ ${thumb(ctx, 'unterricht-lucy', 'Handpuppe, Trommeln mit Reis, ein Korb voller E
 ${thumb(ctx, 'unterricht-tuecherfluss', 'Kuscheltiere sitzen an einem Fluss aus blauen, grünen und lila Tüchern')}
 ${thumb(ctx, 'unterricht-mauseohren', 'Ein Kind klebt Mauseohren aus Papier an einen Haarreif')}
 ${thumb(ctx, 'unterricht-luftpolster', 'Kinder drücken mit grün bemalten Händen auf Luftpolsterfolie')}
+</div>
 </div>
 <p class="note">Im Unterricht wird gespielt, gemalt, gebastelt, getrommelt und gesungen. Bei den ganz Kleinen immer dabei: meine Begleiterin Lucy, die Handpuppe.</p>
 </div>
@@ -238,7 +242,8 @@ export const floete = (ctx) => html`
 <section class="band band--tint">
 <div class="wrap section stack-48">
 ${sectionHead(ctx, { kicker: 'Bühne', title: 'Flöte', id: 'floete', lead: 'Von der Soloflöte bis zum Blasorchester und Sinfonieorchester, von der Kammermusik bis zur Jam Session und Performance.' })}
-<div class="cards cards--wide cards--four">
+<div class="swipe" data-swipe>
+<div class="cards cards--wide cards--four swipe-row">
 ${figure(ctx, { img: 'floete-solo', alt: 'Yaiza spielt Querflöte vor einer Orgel', ratio: '1x1', pos: [50, 30], title: 'Solo', text: 'Stipendiatenkonzert des Richard-Wagner-Stipendiums, Dr. Hoch’s Konservatorium, Februar 2024' })}
 ${figure(ctx, { img: 'orchester-piccolo', alt: 'Blick in die Holzbläser eines Orchesters, Yaiza am Piccolo', ratio: '1x1', pos: [18, 50], title: 'Orchester', text: 'Flöte und Piccolo im sinfonischen Orchester (Alte Oper Frankfurt, 2024)' })}
 ${figure(ctx, { img: 'floete-performance', alt: 'Yaiza spielt barfuß Flöte in einem Raum aus Beton', ratio: '1x1', pos: [50, 30], title: 'Performance', text: 'Offenbach, August 2023' })}
@@ -249,6 +254,7 @@ ${figure(ctx, { img: 'floete-studio', alt: 'Yaiza mit Flöte und Kopfhörern im 
 ${figure(ctx, { img: 'duo-flutare', alt: 'Yaiza mit Flöte und Elisa Anthes mit Gitarre', ratio: '1x1', title: 'duo flutare', text: 'Flöte und Gitarre mit Elisa Anthes' })}
 </div>
 </div>
+</div>
 </section>`;
 
 // ---------------------------------------------------------------- Weitere Projekte
@@ -256,7 +262,7 @@ ${figure(ctx, { img: 'duo-flutare', alt: 'Yaiza mit Flöte und Elisa Anthes mit 
 export const projekte = (ctx) => html`
 <section class="wrap section stack-48">
 ${sectionHead(ctx, { kicker: 'Außerdem', title: 'Weitere Projekte', id: 'projekte', lead: 'Solistin mit Orchester, Workshops für Erwachsene und Kinder, Performances.' })}
-<div class="cards cards--wide">
+<div class="cards cards--wide cards--list">
 ${figure(ctx, { img: 'projekt-solistin-plakat', alt: 'Konzertplakat von Dr. Hoch’s Konservatorium vom 14. Juli 2023 mit Yaiza Fenollar Baenas als Solistin', ratio: '4x3', title: 'Solistin mit Orchester', text: 'Chaminade, Concertino für Flöte, mit dem Ascensus Orchester Frankfurt. 14. Juli 2023, Clara-Schumann-Saal, Dr. Hoch’s Konservatorium.' })}
 ${figure(ctx, { img: 'projekt-boomwhackers', alt: 'Ankündigung des Workshops Boomwhackers beim DTB-Musikkongress mit einem Porträt von Yaiza', ratio: '4x3', pos: [50, 30], title: 'Workshop für Erwachsene', text: '„Boomwhackers – eine ozeanische Reise mit gestimmten Percussionsröhren“, DTB-Musikkongress, Frankfurt, September 2024.' })}
 ${figure(ctx, { img: 'projekt-performance', alt: 'Performance in einem Betonraum: Yaiza spielt Flöte neben einer liegenden Performerin', ratio: '4x3', title: 'Performance', text: 'Musik und Bewegung im Raum, mit der Musikerin und Performerin Aisling Hayes. Offenbach, August 2023.' })}

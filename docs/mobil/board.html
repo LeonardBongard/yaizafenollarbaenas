@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Phone version — Yaiza Fenollar Baenas</title><link rel="stylesheet" href="../version-2/board.css">
+<style>
+.tag { display: inline-block; padding: 2px 12px; font: 700 22px/1.4 "Figtree", Arial, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; background: #5A4E5F; margin-right: 10px; vertical-align: 3px; }
+.tag.new { background: #0E5A60; }
+.phone { width: 440px; }
+.thin { width: 132px; }
+.group { display: flex; gap: 24px; align-items: flex-start; }
+.block { display: flex; flex-direction: column; gap: 18px; }
+.block > p { font-size: 28px; color: #5A4E5F; max-width: 30em; }
+.block > p b { color: #1E1522; }
+.cols { display: flex; gap: 72px; align-items: flex-start; margin-top: 28px; }
+.pages { display: flex; gap: 40px; align-items: flex-start; }
+.pages figure { display: flex; flex-direction: column; }
+.pair { display: flex; gap: 12px; align-items: flex-start; }
+.len { border-collapse: collapse; font-size: 28px; }
+.len td, .len th { padding: 8px 22px 8px 0; text-align: left; border-top: 1px solid #D8CEDB; white-space: nowrap; }
+.len th { font-weight: 700; }
+.len thead th { border-top: 0; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; color: #5A4E5F; }
+.len .bar { display: block; height: 14px; background: #5A4E5F; margin: 3px 0; }
+.len .bar.new { background: #0E5A60; }
+.len .win { color: #0E5A60; font-weight: 700; }
+</style></head>
+<body>
+<h1>Yaiza Fenollar Baenas <span>· phone version · before / after</span></h1>
+<p class="sub">26 Nov 2026. “Before” is the published site, “after” is a local build on the branch <b>mobil</b>. Nothing is pushed. Everything here only applies below 660 px width: the desktop layout is unchanged, and no text of Yaiza’s is changed.</p>
+
+<div class="panels">
+<div class="panel">
+<h3>What changes on a phone</h3>
+<ul>
+<li><b>Galleries are swiped,</b> not stacked: one picture in front, the next one peeking in, “3 / 8” and a line below.</li>
+<li><b>A picture opened large follows the finger.</b> Buttons sit at the bottom by the thumb; swipe down closes.</li>
+<li><b>Dates get real buttons</b> (44 px) and the place moves up next to the title.</li>
+<li><b>The start page shows the next three dates;</b> the link says how many there are.</li>
+<li><b>Projekte becomes a list:</b> small poster left, text readable at once.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>Why these</h3>
+<ul>
+<li>On Flöte a visitor scrolled <b>6.5 screens</b> past eight full-width photos before reaching “Kontakt”. Now 2.7.</li>
+<li>The arrows and “Schließen” of the large view were at the <b>top</b> of the screen, the hardest place to reach one-handed. A swipe changed the picture with a jump, no movement.</li>
+<li>“In den Kalender” and “Teilen” were thin text links close together.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>Proof (all automated)</h3>
+<ul class="checks">
+<li><b>All existing tests pass,</b> plus 19 new phone checks: rows snap, the next picture peeks in, counter runs to “8 / 8”, buttons are 44 px, desktop keeps its grid</li>
+<li><b>Accessibility</b> (axe, WCAG 2.2 AA) passes on every page at 320, 375, 768 and 1360 px</li>
+<li><b>Every link and button pressed:</b> all lead somewhere</li>
+<li>The new tests caught <b>two bugs in my own code</b> before you saw them; both fixed</li>
+<li class="open">Not tried on a real iPhone or Android phone: this is Chromium at phone size</li>
+</ul>
+</div>
+<div class="panel call">
+<h3>Your call</h3>
+<ol>
+<li>Publish this phone version, or change something first?</li>
+<li>Projekte as a list (shown) or as a swipe row like Flöte?</li>
+<li>Swipe rows hide pictures 2 to 8 until someone swipes. The peeking edge and the counter are the hint. If Yaiza wants every photo seen without a gesture, stacking is the honest alternative.</li>
+</ol>
+</div>
+</div>
+
+<section>
+<h2>1 · Photo galleries <small>Flöte, Musikvermittlung, “Aus dem Unterricht”: swipe sideways instead of scrolling past every photo</small></h2>
+<div class="cols">
+<div class="group">
+<figure><figcaption><span class="tag">Before</span>Flöte<small>Eight photos, one under the other. This screen shows one and a half.</small></figcaption><img class="phone" src="img/vorher-galerie-1.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>Flöte<small>One photo in front, “Orchester” peeks in at the right. Below: 1 / 8.</small></figcaption><img class="phone" src="img/nachher-galerie-1.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>two swipes later<small>The row snaps to each photo. Counter and line move along.</small></figcaption><img class="phone" src="img/nachher-galerie-3.jpg" alt=""></figure>
+</div>
+<div class="block">
+<h3>The whole page, top to bottom, same scale</h3>
+<div class="pages">
+<figure><figcaption>Flöte<small>6.5 → 2.7 screens</small></figcaption><div class="pair"><img class="thin" src="img/vorher-seite-floete.jpg" alt=""><img class="thin" src="img/nachher-seite-floete.jpg" alt=""></div></figure>
+<figure><figcaption>Musikvermittlung<small>6.4 → 4.2 screens</small></figcaption><div class="pair"><img class="thin" src="img/vorher-seite-musikvermittlung.jpg" alt=""><img class="thin" src="img/nachher-seite-musikvermittlung.jpg" alt=""></div></figure>
+<figure><figcaption>Projekte<small>5.0 → 3.6 screens</small></figcaption><div class="pair"><img class="thin" src="img/vorher-seite-projekte.jpg" alt=""><img class="thin" src="img/nachher-seite-projekte.jpg" alt=""></div></figure>
+</div>
+<p>Left of each pair: before. Right: after.</p>
+</div>
+<div class="block">
+<h3>Page length on a phone, in screens</h3>
+<table class="len" id="len"><thead><tr><th>Page</th><th>Before</th><th>After</th><th></th></tr></thead><tbody></tbody></table>
+<p>Lieder, Über mich and Kontakt have no gallery and stay as they are. Termine grows by a few lines because of the larger buttons.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>2 · A photo opened large <small>built like the phone’s own photo app</small></h2>
+<div class="cols">
+<div class="group">
+<figure><figcaption><span class="tag">Before</span>buttons at the top<small>A swipe swapped the picture with a jump.</small></figcaption><img class="phone" src="img/vorher-gross.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>buttons at the bottom<small>Arrows and “Schließen” by the thumb. The photo uses the full width.</small></figcaption><img class="phone" src="img/nachher-gross.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>in the middle of a swipe<small>The picture moves with the finger and snaps to the next. Swipe down closes.</small></figcaption><img class="phone" src="img/nachher-gross-wischen.jpg" alt=""></figure>
+</div>
+<div class="block">
+<h2>3 · Dates <small>start page</small></h2>
+<div class="group">
+<figure><figcaption><span class="tag">Before</span>five dates, text links<small>The place came last, after the links.</small></figcaption><img class="phone" src="img/vorher-termine.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>three dates, buttons<small>Date, what, where, then two buttons. Below the third: “Alle 5 Termine und Kalender”.</small></figcaption><img class="phone" src="img/nachher-termine.jpg" alt=""></figure>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="cols">
+<div class="block">
+<h2>4 · Weitere Projekte <small>posters and flyers</small></h2>
+<div class="group">
+<figure><figcaption><span class="tag">Before</span>poster, then text<small>One project per screen.</small></figcaption><img class="phone" src="img/vorher-projekte.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>a list<small>Four projects on one screen. A tap opens the poster large.</small></figcaption><img class="phone" src="img/nachher-projekte.jpg" alt=""></figure>
+</div>
+</div>
+<div class="block">
+<h2>5 · Aus dem Unterricht <small>eight small photos</small></h2>
+<div class="group">
+<figure><figcaption><span class="tag">Before</span>a grid, four rows<small>More than a screen of photos before the closing sentence.</small></figcaption><img class="phone" src="img/vorher-unterricht.jpg" alt=""></figure>
+<figure><figcaption><span class="tag new">After</span>one row to swipe<small>Two photos and the edge of a third; the sentence about Lucy is on the same screen.</small></figcaption><img class="phone" src="img/nachher-unterricht.jpg" alt=""></figure>
+</div>
+</div>
+<div class="block">
+<h3>Looked at and left alone</h3>
+<div class="panel"><ul>
+<li><b>Sticky header and menu:</b> already phone-first.</li>
+<li><b>Start-page tiles:</b> already a compact list.</li>
+<li><b>Contact form:</b> text is 18 px, so iPhones don’t zoom in when a field is tapped.</li>
+<li><b>A contact button fixed to the bottom edge:</b> not added. It would cover part of every screen; “Kontakt” is in the menu and at the end of each page.</li>
+</ul></div>
+<h3>Could come next</h3>
+<div class="panel"><ul>
+<li>Calendar box on Termine: the Google instructions say “am Computer”. On a phone they could fold away.</li>
+<li>Try it on a real iPhone and an Android phone before Yaiza sees it.</li>
+</ul></div>
+</div>
+</div>
+</section>
+<script src="len.js"></script>
+</body></html>

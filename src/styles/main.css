@@ -412,6 +412,7 @@ main:focus { outline: none; }
 .abo-ways > li { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr); gap: 8px 28px; align-items: center; padding: 16px 0; border-top: 1px solid var(--ink); }
 .abo-ways > li > span:last-child { font-size: 1rem; color: var(--muted); }
 .abo-ways .button, .abo-ways .more-link { justify-self: start; }
+.abo-ways .button { display: inline-flex; align-items: center; gap: 0.5em; }
 .abo-url { display: block; overflow-wrap: anywhere; font-size: 0.9375rem; color: var(--ink); }
 @media (max-width: 640px) { .abo { padding: 20px; } .abo-ways > li { grid-template-columns: 1fr; } }
 .termine-list:not(:has(li:not([hidden]))) { border-bottom: 0; }
@@ -688,6 +689,68 @@ main:focus { outline: none; }
 .legal p { overflow-wrap: break-word; }
 .draft-note { border: 2px dashed var(--accent); padding: 14px 18px; }
 
+/* ------------------------------------------------------------ phones */
+
+/* A row of pictures that is swiped sideways on a phone instead of stacked:
+   one page of pictures used to be six screens long. Plain CSS scrolling, so
+   it works without JavaScript; the script only adds the "3 / 8" line. */
+.swipe { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.swipe-meta { display: flex; align-items: center; gap: 14px; font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.swipe-bar { position: relative; flex: 1 1 auto; height: 4px; }
+.swipe-bar::before { content: ""; position: absolute; inset: 1px 0; background: currentColor; opacity: 0.28; }
+.swipe-bar span { position: absolute; top: 0; height: 4px; min-width: 24px; background: currentColor; }
+.only-phone { display: none; }
+
+@media (max-width: 659px) {
+  .only-phone { display: inline; }
+
+  .swipe-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter);
+    margin-block: -4px;
+  }
+  .swipe-row > * { flex: 0 0 84%; scroll-snap-align: start; }
+  .thumbs.swipe-row > * { flex-basis: 45%; }
+
+  /* Weitere Projekte: posters and flyers as a list, small picture left, the
+     text readable at once. A tap opens the poster large. */
+  .cards--list { gap: 0; border-bottom: 1px solid var(--ink); }
+  .cards--list .card { flex-direction: row; align-items: flex-start; gap: 16px; padding: 18px 0; border-top: 1px solid var(--ink); }
+  .cards--list .zoom { flex: 0 0 34%; }
+  .cards--list .zoom img { aspect-ratio: 1 / 1; }
+  .cards--list .zoom-hint { width: 28px; height: 28px; right: 4px; bottom: 4px; font-size: 0.8125rem; }
+  .cards--list .card figcaption { min-width: 0; }
+
+  /* Termine: date, what, where, then two real buttons for the thumb. */
+  .termine-list li { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; padding: 20px 0; }
+  .termin-date { flex: none; }
+  .termin-what { display: contents; }
+  .termin-place { order: 2; }
+  .termin-links { order: 3; gap: 10px; margin-top: 10px; }
+  .termin-what .termin-links a, .termin-links .share {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 2px solid var(--ink);
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .termin-links .share-status:empty { display: none; }
+  /* The start page shows the next three; the rest is one tap away. */
+  .termine-list--kurz > li:not([hidden]) ~ li:not([hidden]) ~ li:not([hidden]) ~ li { display: none; }
+}
+/* Touch screens show no scroll bar under the row: the line below it does that job. */
+@media (max-width: 659px) and (hover: none) {
+  .swipe-row { scrollbar-width: none; }
+  .swipe-row::-webkit-scrollbar { display: none; }
+}
+
 /* ------------------------------------------------------------ enlarged picture */
 
 .lightbox {
@@ -706,11 +769,12 @@ main:focus { outline: none; }
 .lightbox-inner {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
-  padding: 12px 16px 16px;
+  padding: 12px 0 16px;
   gap: 8px;
 }
-.lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-inline: 16px; }
 .lightbox-count { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .lightbox-buttons { display: flex; gap: 8px; }
 .lightbox button {
@@ -727,8 +791,32 @@ main:focus { outline: none; }
 }
 .lightbox button:hover { background: #FFFFFF; color: var(--ink); }
 .lightbox :focus-visible { outline-color: var(--rose); }
-.lightbox-stage { min-height: 0; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
-.lightbox-stage img {
+/* All pictures lie side by side; the visitor swipes from one to the next and
+   the picture follows the finger. */
+.lightbox-track {
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: zoom-out;
+}
+.lightbox-track::-webkit-scrollbar { display: none; }
+.lightbox-track:focus-visible { outline-offset: -3px; }
+.lightbox-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 0;
+  padding-inline: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.lightbox-slide img {
   cursor: default;
   width: auto;
   height: auto;
@@ -737,7 +825,14 @@ main:focus { outline: none; }
   object-fit: contain;
   background: none;
 }
-.lightbox-caption { font-size: 1rem; text-align: center; color: var(--night-muted); max-width: 60em; margin-inline: auto; }
+.lightbox-caption { font-size: 1rem; text-align: center; color: var(--night-muted); max-width: 60em; margin-inline: auto; padding-inline: 16px; }
+/* On a phone the buttons sit at the bottom, where the thumb is. */
+@media (max-width: 659px) {
+  .lightbox-inner { grid-template-rows: minmax(0, 1fr) auto auto; padding: 0 0 max(12px, env(safe-area-inset-bottom)); }
+  .lightbox-bar { order: 3; }
+  .lightbox-caption { font-size: 0.9375rem; min-height: 3em; }
+  .lightbox-slide { padding-inline: 0; }
+}
 
 /* ------------------------------------------------------------ preferences */
 
