@@ -37,6 +37,25 @@ def widths_for(width):
     return out
 
 
+def icons():
+    """Home-screen and fallback icons: the Y of favicon.svg on the accent colour."""
+    from PIL import ImageDraw
+
+    public = os.path.join(ROOT, "public")
+    for name, size in (("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512), ("favicon-32.png", 32)):
+        scale = 8
+        im = Image.new("RGB", (64 * scale, 64 * scale), "#B3124C")
+        d = ImageDraw.Draw(im)
+        w = 7 * scale
+        for a, b in (((18, 14), (32, 34)), ((46, 14), (32, 34)), ((32, 34), (32, 52))):
+            d.line([(a[0] * scale, a[1] * scale), (b[0] * scale, b[1] * scale)], fill="white", width=w)
+        d.rectangle([(32 * scale - w // 2, 33 * scale), (32 * scale + w // 2, 35 * scale)], fill="white")
+        small = im.resize((size, size), Image.LANCZOS)
+        small.save(os.path.join(public, name), optimize=True)
+        if size == 32:  # browsers that ask for /favicon.ico whatever the page says
+            small.save(os.path.join(public, "favicon.ico"), format="ICO", sizes=[(32, 32)])
+
+
 def main():
     avifenc = shutil.which("avifenc")
     if not avifenc:
@@ -80,6 +99,8 @@ def main():
         Image.open(os.path.join(SRC, "hero-floete-mikrofon.jpg"))).convert("RGB")
     og = ImageOps.fit(hero, (1200, 630), Image.LANCZOS, centering=(0.62, 0.35))
     og.save(os.path.join(OUT, "og.jpg"), "JPEG", quality=82, optimize=True, progressive=True)
+
+    icons()
 
     # Every generated JPEG must be free of metadata.
     for f in os.listdir(OUT):

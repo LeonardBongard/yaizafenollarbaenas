@@ -12,3 +12,12 @@ tests/.out/
 
 # Review boards: contain screenshots of the old site with private contact data
 docs/gate-*/
+
+# Launch list: photos and rendered boards are generated (tests/audit-*.mjs)
+docs/launch-audit/img/
+docs/launch-audit/*.html
+docs/launch-audit/*.jpg
+
+# Rendered boards and their photos are generated
+docs/**/*.jpg
+docs/**/img/

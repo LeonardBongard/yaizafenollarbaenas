@@ -1,0 +1,21 @@
+{
+  "$comment": "Hörbeispiele. file liegt in public/audio/. platzhalter: true heißt: synthetischer Beispielton, noch keine echte Aufnahme. Ein Lied ohne Titel wird nicht gezeigt.",
+  "lieder": [
+    {
+      "title": "Müll für alle",
+      "file": "beispielton-1.mp3",
+      "platzhalter": true
+    },
+    {
+      "title": null,
+      "from": "Strengthening Families",
+      "file": "beispielton-2.mp3",
+      "platzhalter": true
+    },
+    {
+      "title": "Ich bin ein Ukulele",
+      "file": "beispielton-3.mp3",
+      "platzhalter": true
+    }
+  ]
+}

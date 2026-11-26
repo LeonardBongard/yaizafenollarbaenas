@@ -1,0 +1,81 @@
+# Einen Termin ändern, ohne den Code anzufassen: von Hand über
+# Actions → „Termin ändern“ → Run workflow, oder von einem Agenten:
+#
+#   gh workflow run termin.yml -f befehl=move -f id=muellmonster-konzert-wixhausen -f datum=2027-03-13 -f uhrzeit="15 Uhr"
+#
+# Der Ablauf prüft die Änderung, schreibt sie nach content/termine.json,
+# und veröffentlicht die Seite neu. Ungültige Daten werden abgelehnt.
+name: Termin ändern
+
+on:
+  workflow_dispatch:
+    inputs:
+      befehl:
+        description: Was soll passieren?
+        type: choice
+        required: true
+        options: [add, move, cancel, set, remove]
+      id:
+        description: Kennung des Termins (bei add leer lassen)
+      datum:
+        description: Datum JJJJ-MM-TT, mehrere mit Komma
+      uhrzeit:
+        description: z. B. 11 Uhr
+      titel:
+        description: Titel
+      untertitel:
+        description: Eine Zeile Erklärung
+      ort:
+        description: Ort
+      adresse:
+        description: Straße und Stadt
+      link:
+        description: Link (Tickets, Anmeldung), beginnt mit https://
+      hinweis:
+        description: Hinweis, z. B. Grund der Absage
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: termine
+  cancel-in-progress: false
+
+jobs:
+  aendern:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Termin ändern und prüfen
+        # Eingaben kommen als Umgebungsvariablen an, nie als Teil eines Befehls.
+        env:
+          BEFEHL: ${{ inputs.befehl }}
+          ID: ${{ inputs.id }}
+          DATUM: ${{ inputs.datum }}
+          UHRZEIT: ${{ inputs.uhrzeit }}
+          TITEL: ${{ inputs.titel }}
+          UNTERTITEL: ${{ inputs.untertitel }}
+          ORT: ${{ inputs.ort }}
+          ADRESSE: ${{ inputs.adresse }}
+          LINK: ${{ inputs.link }}
+          HINWEIS: ${{ inputs.hinweis }}
+        run: node scripts/ci-termin.mjs
+      - name: Speichern
+        run: |
+          git config user.name "termin-bot"
+          git config user.email "termin-bot@users.noreply.github.com"
+          git add content/termine.json
+          git diff --cached --quiet && echo "Nichts geändert." && exit 0
+          git commit -m "Termin: ${{ inputs.befehl }} per Workflow"
+          git push
+
+  veroeffentlichen:
+    needs: aendern
+    uses: ./.github/workflows/veroeffentlichen.yml

@@ -6,25 +6,25 @@ import { site, areas } from './data/site.mjs';
 // No inline scripts or styles anywhere, no third-party hosts: everything the
 // browser loads comes from this site. GitHub Pages cannot send HTTP headers,
 // so the policy is delivered as a <meta> tag.
+const origin = (u) => (u ? [new URL(u).origin] : []);
 const CSP = [
   "default-src 'none'",
-  "img-src 'self'",
+  // Own pictures, plus the visitor counter (it is called like an image) if configured.
+  ['img-src', "'self'", ...origin(site.analytics.endpoint)].join(' '),
   "style-src 'self'",
   "script-src 'self'",
   "font-src 'self'",
   "media-src 'self'",
-  // Same-origin requests only; lets audit tools read robots.txt.
-  "connect-src 'self'",
   "manifest-src 'self'",
+  // Same-origin requests, plus the form service if configured.
+  ['connect-src', "'self'", ...origin(site.contact.formEndpoint)].join(' '),
   "base-uri 'none'",
+  // The form is sent by script; without script it stays hidden.
   "form-action 'none'",
 ].join('; ');
 
 const navItems = (ctx) => {
-  // In the multi-page version Presse lives on the Über-mich page.
-  const keys = ctx.variant === 'multi'
-    ? ['termine', 'vermittlung', 'unterricht', 'floete', 'projekte', 'lieder', 'ueber', 'kontakt']
-    : areas.map((a) => a.key);
+  const keys = areas.map((a) => a.key);
   return keys.map((key) => {
     const area = areas.find((a) => a.key === key);
     const current = ctx.variant === 'multi' && !area.hash && area.page === ctx.path;
@@ -82,15 +82,21 @@ ${page.noindex ? html`<meta name="robots" content="noindex">` : html`<link rel="
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Yaiza Fenollar Baenas spielt Querflöte an einem Mikrofon">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${site.url}/img/og.jpg">
 <meta name="theme-color" content="#F5F3F6">
+<link rel="icon" href="${ctx.root}favicon.ico" sizes="32x32">
 <link rel="icon" href="${ctx.root}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${ctx.root}apple-touch-icon.png">
+<link rel="manifest" href="${ctx.root}site.webmanifest">
+<link rel="alternate" type="text/calendar" title="Termine als Kalender" href="${ctx.root}termine.ics">
+<link rel="alternate" type="application/json" title="Termine als Daten" href="${ctx.root}termine.json">
 <link rel="preload" href="${ctx.root}fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${ctx.root}fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${ctx.root}${ctx.assets.css}">
 <script src="${ctx.root}${ctx.assets.js}" defer></script>
 ${(page.schema || []).map(jsonLd)}
 </head>
-<body>
+<body${site.analytics.endpoint ? html` data-analytics="${site.analytics.endpoint}"` : ''}>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 ${header(ctx)}
 <main id="inhalt" tabindex="-1">

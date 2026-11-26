@@ -4,6 +4,145 @@
 (function () {
   'use strict';
 
+  // ---- Visitor statistics: no cookies, no fingerprint, nothing stored in the
+  // browser. Off unless the page names a counter, and off for visitors who
+  // ask not to be tracked.
+  var counter = document.body.getAttribute('data-analytics');
+  var optedOut = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  function track(path, title, isEvent) {
+    if (!counter || optedOut) return;
+    var referrer = '';
+    try {
+      if (!isEvent && document.referrer && new URL(document.referrer).host !== location.host) referrer = new URL(document.referrer).host;
+    } catch (e) { /* keep empty */ }
+    var query = '?p=' + encodeURIComponent(path) +
+      '&t=' + encodeURIComponent(title || document.title) +
+      (isEvent ? '&e=true' : '') +
+      '&r=' + encodeURIComponent(referrer) +
+      '&s=' + encodeURIComponent([screen.width, screen.height, window.devicePixelRatio || 1].join(',')) +
+      '&rnd=' + Math.random().toString(36).slice(2, 8);
+    // The counter answers a plain image request (GoatCounter's documented /count).
+    new Image().src = counter + query;
+  }
+  track(location.pathname);
+  // Anything marked data-track counts as an event when it is used.
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-track]');
+    if (el) track(el.getAttribute('data-track'), el.textContent.trim().slice(0, 60), true);
+  });
+
+  // ---- "Adresse kopieren", for everyone whose mail link opens nothing
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    if (!navigator.clipboard) return;
+    var status = button.parentNode.querySelector('[data-copy-status]');
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () {
+        if (status) status.textContent = 'Kopiert';
+        track('adresse-kopiert', '', true);
+        setTimeout(function () { if (status) status.textContent = ''; }, 4000);
+      }, function () {
+        if (status) status.textContent = 'Kopieren hat nicht geklappt. Bitte von Hand markieren.';
+      });
+    });
+  });
+
+  // ---- Contact form
+  var form = document.querySelector('[data-form]');
+  if (form) {
+    var formStatus = form.querySelector('[data-form-status]');
+    var endpoint = form.getAttribute('data-endpoint');
+    var mail = form.getAttribute('data-mail');
+    var say = function (text, state) {
+      formStatus.textContent = text;
+      formStatus.setAttribute('data-state', state || '');
+    };
+    form.hidden = false;
+    var wanted = new URLSearchParams(location.search).get('thema');
+    if (wanted && form.elements.thema.querySelector('option[value="' + wanted.replace(/[^a-z]/g, '') + '"]')) form.elements.thema.value = wanted;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var el = form.elements;
+      var topic = el.thema.options[el.thema.selectedIndex].text;
+      // A filled trap field means a bot: pretend it worked, send nothing.
+      if (el.website.value) { say('Danke, deine Nachricht ist angekommen.', 'ok'); form.reset(); return; }
+      var subject = 'Anfrage über die Website: ' + topic;
+      if (!endpoint) {
+        // No form service: hand the finished message to the visitor's own mail.
+        var text = el.nachricht.value + '\n\n' + el.name.value + '\n' + el.email.value;
+        var ways = form.parentNode.querySelector('[data-send-ways]');
+        var q = 'su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+        ways.querySelector('[data-way="mail"]').href = 'mailto:' + mail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+        ways.querySelector('[data-way="gmail"]').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(mail) + '&' + q;
+        ways.querySelector('[data-way="copy"]').setAttribute('data-copy', 'An: ' + mail + '\nBetreff: ' + subject + '\n\n' + text);
+        ways.hidden = false;
+        ways.querySelector('a').focus();
+        say('', '');
+        track('formular-fertig', topic, true);
+        return;
+      }
+      var button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      say('Wird gesendet …', 'info');
+      fetch(endpoint, {
+        method: 'POST',
+        // Sent like an ordinary web form (no preflight); the underscore fields
+        // are understood by FormSubmit, other services ignore them.
+        headers: { Accept: 'application/json' },
+        body: new URLSearchParams({ name: el.name.value, email: el.email.value, thema: topic, nachricht: el.nachricht.value, _subject: subject, _replyto: el.email.value, _template: 'table', _captcha: 'false' })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(String(r.status));
+        form.reset();
+        say('Danke, deine Nachricht ist angekommen. Ich melde mich bald.', 'ok');
+        track('formular-gesendet', topic, true);
+      }).catch(function () {
+        say('Das Senden hat nicht geklappt. Schreib mir bitte direkt an ' + mail + '.', 'error');
+        track('formular-fehler', topic, true);
+      }).then(function () { button.disabled = false; });
+    });
+  }
+
+  // ---- Audio player: the round button of the design, the browser's own
+  // player stays as the fallback without JavaScript.
+  var players = Array.prototype.slice.call(document.querySelectorAll('[data-player]'));
+  var clock = function (s) {
+    if (!isFinite(s)) return '';
+    return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  };
+  players.forEach(function (li) {
+    var audio = li.querySelector('audio');
+    var button = li.querySelector('[data-play]');
+    var seek = li.querySelector('[data-seek]');
+    var time = li.querySelector('[data-time]');
+    var name = button.getAttribute('data-name');
+    var counted = false;
+    audio.removeAttribute('controls');
+    button.hidden = false;
+    seek.hidden = false;
+    var show = function () {
+      var playing = !audio.paused && !audio.ended;
+      li.toggleAttribute('data-playing', playing);
+      button.setAttribute('aria-label', name + (playing ? ' anhalten' : ' abspielen'));
+      if (audio.duration) {
+        seek.value = String((audio.currentTime / audio.duration) * 100);
+        time.textContent = ' · ' + clock(audio.currentTime) + ' / ' + clock(audio.duration);
+      }
+    };
+    button.addEventListener('click', function () {
+      if (audio.paused) {
+        players.forEach(function (other) { var a = other.querySelector('audio'); if (a !== audio) a.pause(); });
+        audio.play();
+        if (!counted) { counted = true; track('hoerbeispiel', name, true); }
+      } else audio.pause();
+    });
+    seek.addEventListener('input', function () {
+      if (audio.duration) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+    });
+    ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'].forEach(function (ev) { audio.addEventListener(ev, show); });
+  });
+
   // ---- Menu on small screens
   var toggle = document.querySelector('[data-nav-toggle]');
   var nav = document.querySelector('[data-nav]');
@@ -93,7 +232,11 @@
   dialog.querySelector('[data-prev]').addEventListener('click', function () { show(index - 1); });
   dialog.querySelector('[data-next]').addEventListener('click', function () { show(index + 1); });
   dialog.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
-  dialog.querySelector('.lightbox-stage').addEventListener('click', function () { dialog.close(); });
+  // Close on the dark area around the picture, not on the picture: people tap
+  // a flyer to zoom into it.
+  dialog.querySelector('.lightbox-stage').addEventListener('click', function (e) {
+    if (e.target !== img) dialog.close();
+  });
   dialog.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') show(index - 1);
     if (e.key === 'ArrowRight') show(index + 1);

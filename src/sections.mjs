@@ -4,9 +4,11 @@
 
 import { html, raw } from './lib/html.mjs';
 import { picture, zoom, SIZES } from './lib/media.mjs';
-import { dateLabel, todayIso } from './lib/dates.mjs';
+import { readFileSync } from 'node:fs';
 import { site } from './data/site.mjs';
-import { termine } from './data/termine.mjs';
+import { upcoming, past, STATUS } from './lib/termine.mjs';
+
+const { lieder: SONGS } = JSON.parse(readFileSync(new URL('../content/lieder.json', import.meta.url), 'utf8'));
 
 /** Heading at a computed level, so every page keeps a clean outline. */
 const heading = (level, cls, content, id) =>
@@ -20,8 +22,8 @@ ${heading(ctx.h, 'section-title', title, id)}
 ${lead ? html`<p class="lead">${lead}</p>` : ''}
 </div>`;
 
-const figure = (ctx, { img, alt, ratio, pos, title, text, sizes = SIZES.third }) => html`
-<figure class="card">
+const figure = (ctx, { img, alt, ratio, pos, title, text, id, sizes = SIZES.third }) => html`
+<figure class="card"${id ? html` id="${id}"` : ''}>
 ${zoom(ctx, img, { alt, ratio, pos, sizes })}
 <figcaption><strong>${title}</strong>${text ? html`<span>${text}</span>` : ''}</figcaption>
 </figure>`;
@@ -41,36 +43,61 @@ ${zoom(ctx, 'hero-floete-mikrofon', { alt: 'Yaiza Fenollar Baenas spielt Querfl�
 </div>
 </section>`;
 
-export const upcoming = (today = todayIso()) =>
-  termine
-    .map((t) => ({ ...t, until: t.dates[t.dates.length - 1], label: dateLabel(t.dates, t.time) }))
-    .filter((t) => t.until >= today)
-    .sort((a, b) => a.dates[0].localeCompare(b.dates[0]));
+const external = (href) => /^https:/.test(href);
 
-export const termineSection = (ctx) => {
-  const list = upcoming();
-  return html`
+// One date. In the archive (past dates) there is nothing to click or hide.
+const termin = (ctx, t, archive = false) => html`<li class="termin${t.status !== 'geplant' ? ` termin--${t.status}` : ''}"${archive ? '' : html` data-until="${t.until}"`}>
+<span class="termin-date">${t.dates.length === 1 ? html`<time datetime="${t.dates[0]}">${t.label}</time>` : t.label}${STATUS[t.status] ? html` <span class="badge">${STATUS[t.status]}</span>` : ''}</span>
+<span class="termin-what"><strong>${t.title}</strong>${t.sub ? html`<span>${t.sub}</span>` : ''}${t.status === 'verlegt' && t.was ? html`<span class="termin-note">Verlegt vom ${t.was}</span>` : ''}${t.note ? html`<span class="termin-note">${t.note}</span>` : ''}${archive
+    ? ''
+    : html`<span class="termin-links">${t.link ? html`<a href="${external(t.link.href) ? t.link.href : ctx.root + t.link.href}"${external(t.link.href) ? html` rel="noopener external" data-track="termin-link"` : ''}>${t.link.label}</a>` : ''}${t.status === 'abgesagt' ? '' : html`<a href="${ctx.root}termine/${t.id}.ics" download data-track="kalender">In den Kalender<span class="vh">: ${t.title}</span></a>`}</span>`}</span>
+<span class="termin-place">${t.place}${t.address ? html`<span class="termin-address">${t.address}</span>` : ''}</span>
+</li>`;
+
+const termineList = (ctx, list) => html`
+<ul class="termine-list" data-termine>
+${list.map((t) => termin(ctx, t))}
+</ul>
+<p class="termine-empty"${list.length ? html` hidden` : ''} data-termine-empty>Im Moment stehen keine öffentlichen Termine an. Für Konzerte, Workshops oder Unterricht <a href="${ctx.href('kontakt')}">schreib mir gern</a>.</p>`;
+
+// Termine on the start page (and in the one-page version).
+export const termineSection = (ctx) => html`
 <section class="wrap termine">
 <div class="section-head section-head--tight">
 <p class="kicker">Demnächst</p>
 ${heading(ctx.h, 'section-title section-title--small', 'Termine', 'termine')}
 </div>
-<ul class="termine-list" data-termine>
-${list.map(
-    (t) => html`<li data-until="${t.until}">
-<span class="termin-date">${t.dates.length === 1 ? html`<time datetime="${t.dates[0]}">${t.label}</time>` : t.label}</span>
-<span class="termin-what"><strong>${t.title}</strong>${t.sub ? html`<span>${t.sub}</span>` : ''}</span>
-<span class="termin-place">${t.place}</span>
-</li>`,
-  )}
+${termineList(ctx, upcoming())}
+${ctx.variant === 'multi' ? html`<a class="more-link" href="${ctx.root}termine/">Alle Termine und Kalender</a>` : ''}
+</section>`;
+
+// The Termine page: what is coming, how to get it into a calendar, what has been.
+export const terminePage = (ctx) => {
+  const old = past();
+  const feed = `${site.url}/termine.ics`;
+  return html`
+<section class="wrap section stack-48">
+${sectionHead(ctx, { kicker: 'Demnächst', title: 'Termine', id: 'termine' })}
+<div class="stack-16">
+${termineList(ctx, upcoming())}
+<p class="note">Alle Termine im eigenen Kalender: <a href="${feed.replace(/^https?:/, 'webcal:')}" data-track="kalender-abo">Kalender abonnieren</a> oder <a href="${ctx.root}termine.ics" download data-track="kalender">als Datei laden</a>. Abonniert aktualisiert er sich von selbst, wenn sich ein Termin ändert.</p>
+</div>
+${old.length
+    ? html`<div class="stack-16">
+${heading(ctx.h + 1, 'sub-title', 'Bisher')}
+<ul class="termine-list termine-list--past">
+${old.map((t) => termin(ctx, t, true))}
 </ul>
-<p class="termine-empty"${list.length ? html` hidden` : ''} data-termine-empty>Im Moment stehen keine öffentlichen Termine an. Für Konzerte, Workshops oder Unterricht <a href="${ctx.href('kontakt')}">schreib mir gern</a>.</p>
+</div>`
+    : ''}
 </section>`;
 };
 
-const tile = (ctx, { key, img, alt, pos, title, text }) => html`
+// The picture of a tile is decoration for the link: title and text name it.
+// An alt text would be read out in front of them on every tile.
+const tile = (ctx, { key, img, pos, title, text }) => html`
 <a class="tile" href="${ctx.href(key)}">
-${picture(ctx, img, { alt, ratio: '4x5', pos, sizes: SIZES.third })}
+${picture(ctx, img, { alt: '', ratio: '4x5', pos, sizes: SIZES.third })}
 <span class="tile-text"><strong>${title}</strong><span>${text}</span></span>
 </a>`;
 
@@ -88,6 +115,25 @@ ${tile(ctx, { key: 'lieder', img: 'lieder-ukulele', alt: 'Yaiza lacht mit Ukulel
 ${tile(ctx, { key: 'ueber', img: 'portrait', alt: 'Porträt von Yaiza Fenollar Baenas', pos: [50, 20], title: 'Über mich', text: 'Studium, Stipendien und Presse' })}`
     : ''}
 </div>
+</div>
+</section>`;
+
+// Proof for visitors who never leave the start page (a jury has two minutes):
+// one press quote and the awards, both taken from the Über-mich page.
+export const belege = (ctx) => html`
+<section class="wrap belege" aria-label="Presse und Auszeichnungen">
+<figure class="belege-quote">
+<blockquote>„Mit einer liebevoll erzählten Geschichte führte Baenas durch das Programm“</blockquote>
+<figcaption>Zeitungsbericht zum Abschlusskonzert der Musikalischen Früherziehung, Musikzug der SKG Schneppenhausen, Juli 2026 · <a href="${ctx.href('presse')}">Presse</a></figcaption>
+</figure>
+<div class="stack-10">
+${heading(ctx.h, 'sub-title', 'Stipendien und Auszeichnungen')}
+<ul class="rule-list rule-list--plain">
+<li>Richard-Wagner-Stipendiatin 2024</li>
+<li>Stipendium der Wohltätigkeitsanstalt zur Einigkeit, Frankfurt, 2026</li>
+<li>Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold</li>
+</ul>
+<a class="more-link" href="${ctx.href('ueber')}">Über mich</a>
 </div>
 </section>`;
 
@@ -148,9 +194,10 @@ ${offer('Eltern-Kind-Kurse und Musikalische Früherziehung', 'Für Kinder von 2 
 ${offer('Kinderchor', 'Für Kinder von 5 bis 10 Jahren an der Musikschule Bad Nauheim.')}
 ${offer('Blockflöte und Querflöte', 'Für Anfänger und Fortgeschrittene, in Schneppenhausen und Wixhausen.')}
 ${offer('Kindermusiktheater', 'Aufführungen für die ganze Familie, im Duo oder im Ensemble. Sprechen Sie mich an, ich schlage gern ein Konzept vor.')}
-${offer('Ferienprogramme', html`Zum Beispiel einwöchige Workshops mit Aufführung für die Familien, für Kinder verschiedener Altersstufen (siehe <a href="${ctx.href('projekte')}">Projekte</a>: „Der Rattenfänger von Hameln“).`)}
+${offer('Ferienprogramme', html`Zum Beispiel einwöchige Workshops mit Aufführung für die Familien, für Kinder verschiedener Altersstufen (siehe <a href="${ctx.anchor('projekte', 'ferienworkshop')}">Projekte</a>: „Der Rattenfänger von Hameln“).`)}
 </ul>
 </div>
+<a class="button button--after-list" href="${ctx.href('kontakt')}">Kontakt aufnehmen</a>
 <div class="stack-16">
 ${heading(ctx.h + 1, 'sub-title', 'Aus dem Unterricht')}
 <div class="thumbs">
@@ -173,7 +220,7 @@ export const floete = (ctx) => html`
 <section class="band band--tint">
 <div class="wrap section stack-48">
 ${sectionHead(ctx, { kicker: 'Bühne', title: 'Flöte', id: 'floete', lead: 'Von der Soloflöte bis zum Blasorchester und Sinfonieorchester, von der Kammermusik bis zur Jam Session und Performance.' })}
-<div class="cards cards--wide">
+<div class="cards cards--wide cards--four">
 ${figure(ctx, { img: 'floete-solo', alt: 'Yaiza spielt Querflöte vor einer Orgel', ratio: '1x1', pos: [50, 30], title: 'Solo', text: 'Stipendiatenkonzert des Richard-Wagner-Stipendiums, Dr. Hoch’s Konservatorium, Februar 2024' })}
 ${figure(ctx, { img: 'orchester-piccolo', alt: 'Blick in die Holzbläser eines Orchesters, Yaiza am Piccolo', ratio: '1x1', pos: [18, 50], title: 'Orchester', text: 'Flöte und Piccolo im sinfonischen Orchester (Alte Oper Frankfurt, 2024)' })}
 ${figure(ctx, { img: 'floete-performance', alt: 'Yaiza spielt barfuß Flöte in einem Raum aus Beton', ratio: '1x1', pos: [50, 30], title: 'Performance', text: 'Offenbach, August 2023' })}
@@ -192,10 +239,10 @@ export const projekte = (ctx) => html`
 <section class="wrap section stack-48">
 ${sectionHead(ctx, { kicker: 'Außerdem', title: 'Weitere Projekte', id: 'projekte', lead: 'Solistin mit Orchester, Workshops für Erwachsene und Kinder, Performances.' })}
 <div class="cards cards--wide">
-${figure(ctx, { img: 'projekt-solistin-plakat', alt: 'Konzertplakat des Ascensus Orchesters Frankfurt mit Yaiza Fenollar Baenas als Solistin', ratio: '4x3', title: 'Solistin mit Orchester', text: 'Chaminade, Concertino für Flöte, mit dem Ascensus Orchester Frankfurt. 14. Juli 2023, Clara-Schumann-Saal, Dr. Hoch’s Konservatorium.' })}
+${figure(ctx, { img: 'projekt-solistin-plakat', alt: 'Konzertplakat von Dr. Hoch’s Konservatorium vom 14. Juli 2023 mit Yaiza Fenollar Baenas als Solistin', ratio: '4x3', title: 'Solistin mit Orchester', text: 'Chaminade, Concertino für Flöte, mit dem Ascensus Orchester Frankfurt. 14. Juli 2023, Clara-Schumann-Saal, Dr. Hoch’s Konservatorium.' })}
 ${figure(ctx, { img: 'projekt-boomwhackers', alt: 'Ankündigung des Workshops Boomwhackers beim DTB-Musikkongress mit einem Porträt von Yaiza', ratio: '4x3', pos: [50, 30], title: 'Workshop für Erwachsene', text: '„Boomwhackers – eine ozeanische Reise mit gestimmten Percussionsröhren“, DTB-Musikkongress, Frankfurt, September 2024.' })}
 ${figure(ctx, { img: 'projekt-performance', alt: 'Performance in einem Betonraum: Yaiza spielt Flöte neben einer liegenden Performerin', ratio: '4x3', title: 'Performance', text: 'Musik und Bewegung im Raum, mit der Musikerin und Performerin Aisling Hayes. Offenbach, August 2023.' })}
-${figure(ctx, { img: 'projekt-ferienworkshop-flyer', alt: 'Flyer des Workshops Musikalische Früherziehung in den Osterferien in Wixhausen', ratio: '4x3', pos: [50, 0], title: 'Ferienworkshop für Kinder', text: 'Einwöchiges Musiktheater mit Aufführung für die Familien: „Der Rattenfänger von Hameln“ beim Sinfonischen Blasorchester der TSG Wixhausen, gemeinsam mit Mónica Hernández, April 2024.' })}
+${figure(ctx, { img: 'projekt-ferienworkshop-flyer', alt: 'Flyer des Workshops Musikalische Früherziehung in den Osterferien in Wixhausen', ratio: '4x3', pos: [50, 0], id: 'ferienworkshop', title: 'Ferienworkshop für Kinder', text: 'Einwöchiges Musiktheater mit Aufführung für die Familien: „Der Rattenfänger von Hameln“ beim Sinfonischen Blasorchester der TSG Wixhausen, gemeinsam mit Mónica Hernández, April 2024.' })}
 ${figure(ctx, { img: 'projekt-sommerklaenge', alt: 'Von Kindern gemaltes Plakat zum Konzert SommerKlänge an der Musikschule Bad Nauheim', ratio: '4x3', title: 'SommerKlänge', text: 'Ferienprojekt an der Musikschule Bad Nauheim, gemeinsam mit Sachli Gertler: 40 Kinder erarbeiten in fünf Tagen ein einstündiges Konzert. Juli 2026.' })}
 ${figure(ctx, { img: 'projekt-alte-oper-workshop', alt: 'Bunte Tücher, eine Trommel, eine Rassel und ein Becken liegen im Kreis auf einem roten Teppich', ratio: '4x3', title: 'Kinderworkshop zur Matinee, Alte Oper Frankfurt', text: 'Während die Eltern die Matinee „Mein Lieblingsstück“ hören, mache ich mit den Kindern einen Musikworkshop. Drei- bis viermal im Jahr.' })}
 </div>
@@ -203,18 +250,23 @@ ${figure(ctx, { img: 'projekt-alte-oper-workshop', alt: 'Bunte Tücher, eine Tro
 
 // ---------------------------------------------------------------- Lieder
 
-// Hörbeispiele. Sobald eine Aufnahme da ist: Datei nach public/audio/ legen
-// und hier `src: 'audio/dateiname.mp3'` ergänzen, dann erscheint ein Player.
-export const songs = [
-  { title: 'Müll für alle' },
-  { title: html`<span class="todo">TITEL</span> aus „<span lang="en">Strengthening Families</span>“` },
-  { title: 'Ich bin ein Ukulele' },
-];
+// Hörbeispiele aus content/lieder.json. Ohne JavaScript zeigt der Browser
+// seinen eigenen Player; mit JavaScript übernimmt der runde Knopf.
+const ICON_PLAY = raw('<svg class="i-play" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg><svg class="i-pause" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg>');
 
-const song = (ctx, s) => html`<li class="song">
-<span class="song-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></span>
-<span class="song-text"><strong>${s.title}</strong>${s.src ? html`<audio controls preload="none" src="${ctx.root}${s.src}"></audio>` : html`<span>Hörbeispiel folgt</span>`}</span>
+const song = (ctx, s) => {
+  const name = s.title || `Lied aus „${s.from}“`;
+  const title = s.title || html`<span class="todo">TITEL</span> aus „<span lang="en">${s.from}</span>“`;
+  if (!s.file) return html`<li class="song"><span class="song-text"><strong>${title}</strong><span class="song-meta">Hörbeispiel folgt</span></span></li>`;
+  return html`<li class="song" data-player>
+<button type="button" class="song-play" data-play data-name="${name}" aria-label="${name} abspielen" hidden>${ICON_PLAY}</button>
+<span class="song-text"><strong>${title}</strong>
+<span class="song-meta">${s.platzhalter ? 'Beispielton, Aufnahme folgt' : 'Hörbeispiel'}<span data-time></span></span>
+<input type="range" class="song-seek" min="0" max="100" value="0" step="2" aria-label="Stelle in ${name}" data-seek hidden>
+<audio controls preload="none" src="${ctx.root}audio/${s.file}"></audio>
+</span>
 </li>`;
+};
 
 export const lieder = (ctx) => html`
 <section class="band band--accent">
@@ -227,7 +279,7 @@ ${heading(ctx.h, 'section-title', 'Kinderlieder und Kompositionen', 'lieder')}
 <div class="songs">
 ${heading(ctx.h + 1, 'sub-title', 'Hörbeispiele')}
 <ul class="rule-list">
-${songs.map((s) => song(ctx, s))}
+${SONGS.filter((s) => s.title || process.env.DRAFTS).map((s) => song(ctx, s))}
 </ul>
 </div>
 </div>
@@ -270,11 +322,11 @@ ${heading(ctx.h + 1, 'sub-title', 'Stipendien und Auszeichnungen')}
 
 // ---------------------------------------------------------------- Presse
 
-const press = (ctx, { title, source, quote, href, link }) => html`<li>
+const press = (ctx, { title, source, quote, href, link, hint }) => html`<li>
 ${heading(ctx.pressLevel, 'press-title', title)}
 <span class="press-source">${source}</span>
 ${quote ? html`<blockquote>${quote}</blockquote>` : ''}
-<a class="more-link" href="${href}" rel="noopener external">${link}<span class="vh"> (externe Seite)</span></a>
+<span class="press-link"><a class="more-link" href="${href}" rel="noopener external">${link}<span class="vh"> (externe Seite)</span></a>${hint ? html` <span class="press-hint">${hint}</span>` : ''}</span>
 </li>`;
 
 export const presse = (ctx, level = ctx.h) => {
@@ -286,7 +338,7 @@ ${sectionHead(c, { kicker: 'Was sagt die Presse?', title: 'Presse', id: 'presse'
 <ul class="rule-list press">
 ${press(c, { title: 'Kleine Musiker begeistern', source: 'Zeitungsbericht zum Abschlusskonzert der Musikalischen Früherziehung, Musikzug der SKG Schneppenhausen, Juli 2026', quote: '„Mit einer liebevoll erzählten Geschichte führte Baenas durch das Programm“', href: 'https://skg-musikzug.com/2026/07/05/begeisternder-abschluss-der-musikalischen-fruherziehung-vor-vollem-haus/', link: 'Zum Beitrag des Musikzugs' })}
 ${press(c, { title: '40 Kinder zeigen nach fünf Tagen Musikschule ein einstündiges Konzert', source: 'Frankfurter Neue Presse (fnp.de), 7. Juli 2026', href: 'https://www.fnp.de/lokales/wetteraukreis/bad-nauheim-ort78877/40-kinder-zeigen-nach-fuenf-tagen-musikschule-ein-einstuendiges-konzert-94385430.html', link: 'Zum Artikel' })}
-${press(c, { title: 'Die Mäuschen von Wixhausen', source: 'Arheilger Post, 18. April 2024, Seite 7', quote: '„Es war eine tolle Woche für alle.“', href: 'https://www.arheilger-post.de/files/onlinezeitungen/pd24_Arheilgen_HP_20240418_web.pdf', link: 'Zur Ausgabe (PDF)' })}
+${press(c, { title: 'Die Mäuschen von Wixhausen', source: 'Arheilger Post, 18. April 2024, Seite 7', quote: '„Es war eine tolle Woche für alle.“', href: 'https://www.arheilger-post.de/files/onlinezeitungen/pd24_Arheilgen_HP_20240418_web.pdf#page=7', link: 'Zur Ausgabe (PDF)', hint: '8,6 MB, der Bericht steht auf Seite 7' })}
 </ul>
 </div>
 </section>`;
@@ -294,10 +346,66 @@ ${press(c, { title: 'Die Mäuschen von Wixhausen', source: 'Arheilger Post, 18. 
 
 // ---------------------------------------------------------------- Kontakt
 
-export const kontakt = (ctx, level = ctx.h) => html`
+const mailRow = (subject) => html`<div class="kontakt-row">
+<a class="kontakt-mail" href="mailto:${site.email}?subject=${encodeURIComponent(subject)}" data-track="mail">${site.email}</a>
+<button type="button" class="copy" data-copy="${site.email}" hidden>Adresse kopieren</button>
+<span class="copy-status" role="status" data-copy-status></span>
+</div>`;
+
+const instagram = () => html`<p class="kontakt-more">Instagram: <a href="${site.instagram.url}" rel="noopener external" data-track="instagram">${site.instagram.handle}</a></p>`;
+
+export const kontakt = (ctx, level = ctx.h, subject = 'Anfrage über die Website', thema = '') => html`
 <section class="wrap kontakt">
 <p class="kicker">Kontakt</p>
 ${heading(level, 'kontakt-title', 'Konzert, Workshop oder Unterricht? Schreib mir.', 'kontakt')}
-<a class="kontakt-mail" href="mailto:${site.email}">${site.email}</a>
-<p class="kontakt-more">Instagram: <a href="${site.instagram.url}" rel="noopener external">${site.instagram.handle}</a></p>
+${mailRow(subject)}
+<a class="button" href="${ctx.root}kontakt/${thema ? `?thema=${thema}` : ''}">Nachricht schreiben</a>
+${instagram()}
+</section>`;
+
+// The contact page: a form for everyone whose "mailto" link does nothing
+// (webmail users), with the direct ways next to it.
+export const THEMEN = [
+  ['konzert', 'Konzert oder Workshop'],
+  ['unterricht', 'Unterricht'],
+  ['floete', 'Flöte'],
+  ['presse', 'Presse'],
+  ['anderes', 'Etwas anderes'],
+];
+
+export const kontaktPage = (ctx) => html`
+<section class="wrap section stack-48">
+<div class="section-head">
+<p class="kicker">Kontakt</p>
+<h1 class="kontakt-title" id="kontakt">Konzert, Workshop oder Unterricht? Schreib mir.</h1>
+</div>
+<div class="grid-2 grid-2--gap56">
+<div class="stack-40">
+<form class="form" method="post" action="${site.contact.formEndpoint || '#'}" data-form data-endpoint="${site.contact.formEndpoint}" data-mail="${site.email}" hidden>
+<div class="field"><label for="f-name">Dein Name</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
+<div class="field"><label for="f-email">Deine E-Mail-Adresse</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+<div class="field"><label for="f-thema">Worum geht es?</label><select id="f-thema" name="thema">${THEMEN.map(([value, label]) => html`<option value="${value}">${label}</option>`)}</select></div>
+<div class="field"><label for="f-nachricht">Deine Nachricht</label><textarea id="f-nachricht" name="nachricht" rows="7" required maxlength="4000"></textarea></div>
+<div class="hp" aria-hidden="true"><label for="f-website">Bitte leer lassen</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<p class="note">Ich antworte per E-Mail. Deine Angaben verwende ich nur dafür. <a href="${ctx.root}datenschutz/">Datenschutz</a></p>
+<button type="submit" class="button">${site.contact.formEndpoint ? 'Nachricht senden' : 'Weiter zum Absenden'}</button>
+<p class="form-status" role="status" data-form-status></p>
+</form>
+<div class="send-ways" data-send-ways hidden>
+<h2 class="sub-title">Fast geschafft: Wie möchtest du senden?</h2>
+<p>Deine Nachricht ist fertig ausgefüllt. Du musst nur noch auf Senden drücken.</p>
+<div class="send-buttons">
+<a class="button" data-way="mail" data-track="senden-mailprogramm" href="mailto:${site.email}">Im Mailprogramm öffnen</a>
+<a class="button button--line" data-way="gmail" data-track="senden-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1" rel="noopener external">In Gmail öffnen</a>
+<span class="kontakt-row"><button type="button" class="copy" data-way="copy" data-copy="" hidden>Nachricht kopieren</button><span class="copy-status" role="status" data-copy-status></span></span>
+</div>
+<p class="note">Anderes Postfach? Kopiere die Nachricht und füge sie in eine neue E-Mail an ${site.email} ein.</p>
+</div>
+</div>
+<div class="stack-20">
+<h2 class="sub-title">Oder direkt</h2>
+${mailRow('Anfrage über die Website')}
+${instagram()}
+</div>
+</div>
 </section>`;

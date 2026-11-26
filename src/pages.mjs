@@ -3,6 +3,8 @@
 import { html } from './lib/html.mjs';
 import { site, areas } from './data/site.mjs';
 import * as s from './sections.mjs';
+import { upcoming } from './lib/termine.mjs';
+import { zukunft } from './zukunft.mjs';
 
 const NAME = site.name;
 
@@ -27,22 +29,38 @@ const personSchema = () => ({
   name: NAME,
   url: `${site.url}/`,
   image: `${site.url}/img/og.jpg`,
-  jobTitle: site.roles,
+  jobTitle: site.roles.join(', '),
   description: 'Musikvermittlerin, Musikpädagogin und Flötistin. Konzerte für Kinder und Erwachsene, Unterricht und Flöte vom Solo bis zum Orchester.',
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Dr. Hoch’s Konservatorium, Frankfurt am Main' },
   sameAs: [site.instagram.url],
 });
 
+// "11 Uhr" on 2027-01-24 becomes 2027-01-24T11:00:00+01:00 (German time,
+// summer time included), so search engines show the hour.
+const startDate = (date, time) => {
+  const m = /^(\d{1,2})(?:[.:](\d{2}))? Uhr$/.exec(time || '');
+  if (!m) return date;
+  const hh = m[1].padStart(2, '0');
+  const mm = m[2] || '00';
+  const noon = new Date(`${date}T12:00:00Z`);
+  const berlin = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }).format(noon));
+  const offset = berlin - 12;
+  return `${date}T${hh}:${mm}:00+0${offset}:00`;
+};
+
 const eventSchemas = () =>
-  s.upcoming().flatMap((t) =>
+  upcoming().flatMap((t) =>
     t.dates.map((date) => ({
       '@context': 'https://schema.org',
       '@type': 'Event',
       name: t.title,
       description: t.sub,
-      startDate: date,
+      startDate: startDate(date, t.time),
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      location: { '@type': 'Place', name: t.place },
+      eventStatus: `https://schema.org/${{ abgesagt: 'EventCancelled', verlegt: 'EventRescheduled' }[t.status] || 'EventScheduled'}`,
+      ...(t.status === 'verlegt' && t.previousDates ? { previousStartDate: t.previousDates[0] } : {}),
+      location: { '@type': 'Place', name: t.place, ...(t.address ? { address: t.address } : {}) },
+      ...(t.link && /^https:/.test(t.link.href) ? { url: t.link.href } : {}),
       performer: { '@type': 'Person', name: NAME },
     })),
   );
@@ -72,11 +90,19 @@ const datenschutz = () => html`
 <h1 class="section-title section-title--medium">Datenschutz</h1>
 <p class="draft-note"><strong>Entwurf.</strong> Dieser Text beschreibt, was die Seite technisch tut. Vor der Veröffentlichung sollte er einmal rechtlich geprüft werden; die gestrichelt markierten Angaben fehlen noch.</p>
 <h2 class="sub-title">Kurz gesagt</h2>
-<p>Diese Website setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und lädt nichts von fremden Servern nach: Schriften, Bilder und Skripte liegen auf dieser Seite selbst.</p>
+<p>Diese Website setzt keine Cookies, nutzt keine Werbedienste und lädt nichts von fremden Servern nach: Schriften, Bilder, Töne und Skripte liegen auf dieser Seite selbst.</p>
 <h2 class="sub-title">Verantwortliche</h2>
 <p>${NAME}<br>${todo('ANSCHRIFT WIE IM IMPRESSUM')}<br>E-Mail: <a href="mailto:${site.email}">${site.email}</a></p>
 <h2 class="sub-title">Hosting</h2>
 <p>Die Seite wird bei ${todo('HOSTING-ANBIETER')} gehostet. Beim Aufruf verarbeitet der Anbieter technisch notwendige Daten wie die IP-Adresse, den Zeitpunkt des Abrufs und die aufgerufene Seite in Server-Protokollen, um die Seite auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 Buchst. f DSGVO).</p>
+${site.analytics.endpoint
+    ? html`<h2 class="sub-title">Besucherzählung</h2>
+<p>Ich zähle, wie oft Seiten aufgerufen werden, über ${todo('NAME UND SITZ DES ZÄHLDIENSTES')}. Dabei werden keine Cookies gesetzt und nichts in deinem Browser gespeichert; übertragen werden die aufgerufene Seite, die Herkunftsseite, die Bildschirmgröße und technisch bedingt die IP-Adresse, die nicht gespeichert wird (Art. 6 Abs. 1 Buchst. f DSGVO). Wenn dein Browser „Do Not Track“ oder „Global Privacy Control“ sendet, wird nicht gezählt.</p>`
+    : ''}
+${site.contact.formEndpoint
+    ? html`<h2 class="sub-title">Kontaktformular</h2>
+<p>Das Formular schickt Name, E-Mail-Adresse, Thema und Nachricht über ${todo('NAME UND SITZ DES FORMULARDIENSTES')} an mein Postfach. Ich verwende die Angaben nur, um zu antworten (Art. 6 Abs. 1 Buchst. b und f DSGVO).</p>`
+    : ''}
 <h2 class="sub-title">Kontakt per E-Mail</h2>
 <p>Wenn du mir eine E-Mail schreibst, verwende ich deine Angaben nur, um die Anfrage zu beantworten (Art. 6 Abs. 1 Buchst. b und f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden.</p>
 <h2 class="sub-title">Links zu anderen Seiten</h2>
@@ -96,17 +122,68 @@ const notFound = (ctx) => html`
 
 // ---------------------------------------------------------------- routes
 
-const sub = (ctx, key, section) => html`${section({ ...ctx, h: 1 })}${more(ctx, key)}${s.kontakt(ctx, 2)}`;
+const SUBJECT = {
+  vermittlung: 'Anfrage Konzert oder Workshop',
+  unterricht: 'Anfrage Unterricht',
+  floete: 'Anfrage Flöte',
+  projekte: 'Anfrage Projekt',
+  lieder: 'Anfrage Lieder',
+};
+
+const THEMA = { vermittlung: 'konzert', unterricht: 'unterricht', floete: 'floete', projekte: 'konzert', lieder: 'anderes' };
+
+const sub = (ctx, key, section) => html`${section({ ...ctx, h: 1 })}${more(ctx, key)}${s.kontakt(ctx, 2, SUBJECT[key], THEMA[key])}`;
+
+// Project page. The frame is ready; the dashed fields are what Yaiza has to
+// supply. Later projects (concert, children's book) copy this page.
+const fact = (label, value) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`;
+
+const nebenan = (ctx) => html`
+<section class="wrap section stack-48 projekt">
+<div class="section-head">
+<p class="kicker">Projekt</p>
+<h1 class="section-title">„Nebenan“</h1>
+<p class="lead">${todo('EIN SATZ: WAS IST „NEBENAN“?')}</p>
+</div>
+<div class="grid-2">
+<div class="projekt-photo">${todo('FOTO ODER SKIZZE ZUM PROJEKT')}</div>
+<div class="stack-20 prose">
+<p>${todo('3–4 SÄTZE: IDEE, FÜR WEN, WAS PASSIERT')}</p>
+<dl class="facts">
+${fact('Für wen', todo('ZIELGRUPPE, ALTER'))}
+${fact('Format', todo('KONZERT, WORKSHOP, REIHE …'))}
+${fact('Mit', todo('BETEILIGTE, PARTNER'))}
+${fact('Stand', 'Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold. Präsentation am 4. Dezember 2026 im Kupfersaal.')}
+</dl>
+</div>
+</div>
+</section>
+${s.kontakt(ctx, 2, 'Anfrage „Nebenan“')}`;
 
 export const pages = [
-  // ---- multi-page version (the default)
   {
     path: '',
     variant: 'multi',
     title: `${NAME} – Musikvermittlerin, Musikpädagogin, Flötistin`,
     description: 'Konzerte für Kinder und Erwachsene, Musikunterricht für die Kleinsten und Flöte vom Solo bis zum Orchester. Termine, Projekte und Kontakt.',
     schema: () => [personSchema(), ...eventSchemas()],
-    body: (ctx) => html`${s.hero(ctx)}${s.termineSection({ ...ctx, h: 2 })}${s.bereiche(ctx)}${s.kontakt(ctx, 2)}`,
+    body: (ctx) => html`${s.hero(ctx)}${s.termineSection({ ...ctx, h: 2 })}${s.bereiche(ctx)}${s.belege({ ...ctx, h: 2 })}${s.kontakt(ctx, 2)}`,
+  },
+  {
+    path: 'termine/',
+    variant: 'multi',
+    title: `Termine – ${NAME}`,
+    description: 'Kommende Konzerte, Workshops und Auftritte von Yaiza Fenollar Baenas, zum Speichern im eigenen Kalender.',
+    schema: () => eventSchemas(),
+    body: (ctx) => html`${s.terminePage({ ...ctx, h: 1 })}${more(ctx, 'termine')}${s.kontakt(ctx, 2)}`,
+  },
+  {
+    path: 'kontakt/',
+    variant: 'multi',
+    title: `Kontakt – ${NAME}`,
+    description: 'Anfragen für Konzerte, Workshops und Unterricht: Nachricht schreiben, E-Mail oder Instagram.',
+    noKontakt: true,
+    body: (ctx) => s.kontaktPage(ctx),
   },
   {
     path: 'musikvermittlung/',
@@ -151,6 +228,15 @@ export const pages = [
     body: (ctx) => html`${s.ueber({ ...ctx, h: 1 })}${s.presse(ctx, 2)}${more(ctx, 'ueber')}${s.kontakt(ctx, 2)}`,
   },
   {
+    path: 'nebenan/',
+    variant: 'multi',
+    title: `„Nebenan“ – ${NAME}`,
+    description: 'Das Projekt „Nebenan“ von Yaiza Fenollar Baenas.',
+    noindex: true,
+    draft: true, // not built until Yaiza's text is in (DRAFTS=1 node build.mjs shows it)
+    body: nebenan,
+  },
+  {
     path: 'impressum/',
     variant: 'multi',
     title: `Impressum – ${NAME}`,
@@ -177,18 +263,6 @@ export const pages = [
     noKontakt: true,
     body: notFound,
   },
-
-  // ---- one-page version, as in Yaiza's draft. Kept for comparison until the
-  // structure is decided; not indexed by search engines.
-  {
-    path: 'einseiter/',
-    variant: 'one',
-    title: `${NAME} – Musikvermittlerin, Musikpädagogin, Flötistin`,
-    description: 'Konzerte für Kinder und Erwachsene, Musikunterricht für die Kleinsten und Flöte vom Solo bis zum Orchester.',
-    noindex: true,
-    body: (ctx) => {
-      const c = { ...ctx, h: 2 };
-      return html`${s.hero(c)}${s.termineSection(c)}${s.bereiche(c)}${s.vermittlung(c)}${s.unterricht(c)}${s.floete(c)}${s.projekte(c)}${s.lieder(c)}${s.ueber(c)}${s.presse(c)}${s.kontakt(c)}`;
-    },
-  },
+  // Entwürfe für später, nur mit DRAFTS=1 gebaut.
+  ...zukunft,
 ];

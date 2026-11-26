@@ -9,7 +9,7 @@ import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const DIST = join(ROOT, 'dist');
+const DIST = process.env.DIST ? join(ROOT, process.env.DIST) : join(ROOT, 'dist');
 const PORT = Number(process.env.PORT) || 4173;
 
 const TYPES = {
@@ -25,6 +25,9 @@ const TYPES = {
   '.xml': 'application/xml',
   '.txt': 'text/plain; charset=utf-8',
   '.mp3': 'audio/mpeg',
+  '.ics': 'text/calendar; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json',
 };
 
 const build = () => spawnSync(process.execPath, [join(ROOT, 'build.mjs')], { stdio: 'inherit' });
@@ -61,9 +64,21 @@ createServer((req, res) => {
     createReadStream(join(DIST, '404.html')).pipe(res);
     return;
   }
-  res.writeHead(200, {
-    'Content-Type': TYPES[extname(file)] || 'application/octet-stream',
-    'Cache-Control': 'no-store',
-  });
+  // Byte ranges, so that audio can be seeked like on a real web server.
+  const size = statSync(file).size;
+  const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (range && (range[1] || range[2])) {
+    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start >= size) {
+      res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+      return;
+    }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+    createReadStream(file, { start, end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': size });
   createReadStream(file).pipe(res);
 }).listen(PORT, '127.0.0.1', () => console.log(`Vorschau: http://localhost:${PORT}/`));

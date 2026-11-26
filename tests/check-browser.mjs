@@ -25,8 +25,9 @@ const PORT = 4179;
 const ORIGIN = `http://localhost:${PORT}`;
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
-const PAGES = ['', 'musikvermittlung/', 'unterricht/', 'floete/', 'projekte/', 'lieder/', 'ueber-mich/', 'impressum/', 'datenschutz/', 'einseiter/'];
+const PAGES = ['', 'termine/', 'kontakt/', 'musikvermittlung/', 'unterricht/', 'floete/', 'projekte/', 'lieder/', 'ueber-mich/', 'impressum/', 'datenschutz/'];
 const VIEWPORTS = [
+  { name: 'small', width: 320, height: 640 }, // WCAG 1.4.10 reflow
   { name: 'phone', width: 375, height: 812 },
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'desktop', width: 1360, height: 900 },
@@ -158,12 +159,14 @@ try {
     page = await desk.newPage();
     await page.clock.setFixedTime(new Date('2027-02-01T12:00:00'));
     await page.goto(`${ORIGIN}/`);
-    const visible = await page.locator('[data-termine] li:not([hidden])').count();
+    // Count what a visitor can see, not what carries the attribute.
+    const seen = () => page.locator('[data-termine] li').evaluateAll((els) => els.filter((el) => el.getClientRects().length > 0).length);
+    const visible = await seen();
     const all = await page.locator('[data-termine] li').count();
     if (!(visible > 0 && visible < all)) fail('Termine', `am 1.2.2027 sollten einige, aber nicht alle Termine sichtbar sein (${visible} von ${all})`);
     await page.clock.setFixedTime(new Date('2030-01-01T12:00:00'));
     await page.reload();
-    if ((await page.locator('[data-termine] li:not([hidden])').count()) !== 0) fail('Termine', '2030 sind noch Termine sichtbar');
+    if ((await seen()) !== 0) fail('Termine', '2030 sind noch Termine sichtbar');
     if (!(await page.locator('[data-termine-empty]').isVisible())) fail('Termine', 'Hinweis „keine Termine“ fehlt');
     await page.close();
     await desk.close();

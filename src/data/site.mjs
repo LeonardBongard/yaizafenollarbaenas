@@ -9,6 +9,12 @@ export const site = {
   email: 'kleineklangmacher@gmx.de',
   instagram: { handle: '@kleine.klangmacher', url: 'https://www.instagram.com/kleine.klangmacher/' },
   year: 2026,
+  // Besucherzählung ohne Cookies. Leer = aus. Erwartet die Zähl-Adresse eines
+  // GoatCounter-kompatiblen Dienstes, z. B. https://NAME.goatcounter.com/count
+  analytics: { endpoint: process.env.ANALYTICS_ENDPOINT || '' },
+  // Kontaktformular. Leer = das Formular öffnet das Mailprogramm der Besucherin.
+  // Mit Adresse (Formspree, Web3Forms, eigener Dienst …) wird direkt gesendet.
+  contact: { formEndpoint: process.env.FORM_ENDPOINT || '' },
   credits:
     'Fotos: Livio Baumgarten (Performance), Caroline Schneider (Dr. Hoch’s Konservatorium, Flambingo-Sinfonie, Müllmonster-Konzert), Silke Gundlach (Sommerserenade), © Alte Oper Frankfurt/Salar Baygan (Alte Oper), privat',
 };
@@ -16,7 +22,7 @@ export const site = {
 // The areas of the site. `page` is the folder in the multi-page version,
 // `id` the anchor in the one-page version.
 export const areas = [
-  { key: 'termine', label: 'Termine', id: 'termine', page: '', hash: 'termine' },
+  { key: 'termine', label: 'Termine', id: 'termine', page: 'termine/' },
   { key: 'vermittlung', label: 'Musikvermittlung', id: 'vermittlung', page: 'musikvermittlung/' },
   { key: 'unterricht', label: 'Unterricht', id: 'unterricht', page: 'unterricht/' },
   { key: 'floete', label: 'Flöte', id: 'floete', page: 'floete/' },

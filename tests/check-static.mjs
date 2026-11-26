@@ -42,8 +42,9 @@ for (const f of htmlFiles) ids.set(f, new Set(tags(readFileSync(f, 'utf8'), '[a-
 
 // Resolve a URL found in `file` to a file in dist/ (or null when external).
 function resolve(file, url) {
-  if (/^(https?:|mailto:|tel:)/.test(url)) return null;
-  const [path, hash] = url.split('#');
+  if (/^(https?:|mailto:|tel:|webcal:)/.test(url)) return null;
+  const [withQuery, hash] = url.split('#');
+  const path = withQuery.split('?')[0];
   let target;
   if (path === '') target = file;
   else if (path.startsWith(BASE)) target = join(DIST, path.slice(BASE.length));
@@ -125,10 +126,11 @@ for (const file of htmlFiles) {
   for (const img of tags(html, 'img')) {
     const src = attr(img, 'src');
     if (attr(img, 'alt') == null) fail(where, `Bild ohne alt: ${src}`);
-    else if (attr(img, 'alt').trim().length < 8) fail(where, `alt-Text zu knapp: ${src}`);
+    // alt="" is right for a decorative picture inside a link that has text.
+    else if (attr(img, 'alt') !== '' && attr(img, 'alt').trim().length < 8) fail(where, `alt-Text zu knapp: ${src}`);
     if (!attr(img, 'width') || !attr(img, 'height')) fail(where, `Bild ohne width/height: ${src}`);
   }
-  for (const b of tags(html, 'button')) if (attr(b, 'type') !== 'button') fail(where, 'button ohne type="button"');
+  for (const b of tags(html, 'button')) if (!['button', 'submit'].includes(attr(b, 'type'))) fail(where, 'button ohne type');
 
   // ---- SEO
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];

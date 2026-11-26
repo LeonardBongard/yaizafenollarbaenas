@@ -1,0 +1,58 @@
+# Baut die Seite, prüft sie mit allen Tests und veröffentlicht sie auf GitHub Pages.
+# Läuft bei jedem Push auf main, jede Nacht (damit vergangene Termine nach
+# „Bisher“ wandern) und auf Knopfdruck.
+#
+# Einmalig einzustellen: Settings → Pages → Source: „GitHub Actions“.
+# Optional unter Settings → Variables: ANALYTICS_ENDPOINT, FORM_ENDPOINT.
+name: Website veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    env:
+      ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
+      FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Alle Prüfungen
+        run: npm test
+      - name: Endgültiger Bau
+        run: node build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Nothing Yaiza wrote may get lost. tests/fixtures/draft-texts.json holds every
 // text, image description and link of her draft; this check makes sure each one
-// is on the site — in the one-page version and in the multi-page version.
+// is on the site.
 // Deliberate changes are listed in CHANGED below, with the reason.
 //
 // Usage: node tests/check-content.mjs   (after node build.mjs)
@@ -20,8 +20,24 @@ const CHANGED = {
   'Ich gestalte Konzerte für Kinder und Erwachsene, unterrichte die Kleinsten und spiele Flöte auf der Bühne, im Orchester und in Jam Sessions. / Ich gestalte Konzerte, entwickle eigene Musikprojekte, unterrichte Kleine und Große und spiele Flöte, vom Solo bis zum Orchester.':
     'Ich gestalte Konzerte, entwickle eigene Musikprojekte, unterrichte Kleine und Große und spiele Flöte, vom Solo bis zum Orchester.',
   // Placeholders in the draft's footer are real links now.
+  // The samples play now (example tones until the recordings arrive).
+  'Hörbeispiel folgt': 'Beispielton, Aufnahme folgt',
+  // Shown again as soon as the song has a title (content/lieder.json).
+  'TITEL': null,
+  ' aus „Strengthening Families“': null,
+  'aus „Strengthening Families“': null,
   IMPRESSUM: 'Impressum',
   DATENSCHUTZ: 'Datenschutz',
+};
+
+const ALT_CHANGED = {
+  // The poster names Dr. Hoch's Konservatorium, not the Ascensus Orchester.
+  'Konzertplakat des Ascensus Orchesters Frankfurt mit Yaiza Fenollar Baenas als Solistin':
+    'Konzertplakat von Dr. Hoch’s Konservatorium vom 14. Juli 2023 mit Yaiza Fenollar Baenas als Solistin',
+  // Tile pictures are decorative now (alt=""): the link is named by its title.
+  'Yaiza im pinken Kostüm bei einem Kinderkonzert': null,
+  'Kinder laufen bei einem Musikspiel im Garten an einem Seil': null,
+  'Yaiza spielt Piccolo im Orchester': null,
 };
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -38,8 +54,7 @@ const visible = (html) =>
 const flat = (s) => s.replace(/\s+/g, '');
 
 const versions = {
-  'Einseiter': walk(join(DIST, 'einseiter')),
-  'Mehrseiter': walk(DIST).filter((f) => !f.includes('/einseiter/') && !f.endsWith('404.html')),
+  'Website': walk(DIST).filter((f) => !f.endsWith('404.html')),
 };
 
 let problems = 0;
@@ -48,9 +63,10 @@ for (const [name, files] of Object.entries(versions)) {
   const text = flat(visible(html));
   const raw = decode(html);
   const missing = [
-    ...draft.texts.filter((t) => !text.includes(flat(CHANGED[t] ?? t))).map((t) => `Text: ${t}`),
-    ...draft.alts.filter((a) => !raw.includes(`alt="${a}"`)).map((a) => `Bildbeschreibung: ${a}`),
-    ...draft.links.filter((l) => !raw.includes(`href="${l}"`)).map((l) => `Link: ${l}`),
+    ...draft.texts.filter((t) => CHANGED[t] !== null && !text.includes(flat(CHANGED[t] ?? t))).map((t) => `Text: ${t}`),
+    ...draft.alts.filter((a) => ALT_CHANGED[a] !== null && !raw.includes(`alt="${ALT_CHANGED[a] ?? a}"`)).map((a) => `Bildbeschreibung: ${a}`),
+    // (a link may gain a "#page=7" anchor or a mail subject)
+    ...draft.links.filter((l) => !raw.includes(`href="${l}"`) && !raw.includes(`href="${l}#`) && !raw.includes(`href="${l}?subject=`)).map((l) => `Link: ${l}`),
   ];
   console.log(`${name}: ${draft.texts.length} Texte, ${draft.alts.length} Bildbeschreibungen, ${draft.links.length} Links geprüft, ${missing.length} fehlen`);
   for (const m of missing) console.log(`  FEHLT  ${m}`);
@@ -58,4 +74,4 @@ for (const [name, files] of Object.entries(versions)) {
 }
 
 if (problems) process.exit(1);
-console.log(`Alle Inhalte aus dem Entwurf sind auf der Seite (${Object.keys(CHANGED).length} bewusste Änderungen).`);
+console.log(`Alle Inhalte aus dem Entwurf sind auf der Seite (${Object.keys(CHANGED).length + Object.keys(ALT_CHANGED).length} bewusste Änderungen).`);
