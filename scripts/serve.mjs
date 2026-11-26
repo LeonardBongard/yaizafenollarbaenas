@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DIST = process.env.DIST ? join(ROOT, process.env.DIST) : join(ROOT, 'dist');
 const PORT = Number(process.env.PORT) || 4173;
+const { site } = await import('../src/data/site.mjs');
+const BASE = `${new URL(site.url).pathname.replace(/\/$/, '')}/`;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -45,7 +47,10 @@ if (process.argv.includes('--watch')) {
 }
 
 createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  // On GitHub Pages the site lives under /<repository>/. Accept that prefix
+  // here too, so pages that use absolute paths (the 404 page) look right locally.
+  if (BASE !== '/' && (path === BASE.slice(0, -1) || path.startsWith(BASE))) path = `/${path.slice(BASE.length)}`;
   let file = join(DIST, path);
   // Never serve anything outside dist/.
   if (!file.startsWith(DIST)) {

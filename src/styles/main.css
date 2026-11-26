@@ -392,6 +392,13 @@ main:focus { outline: none; }
 .termin--abgesagt .termin-what strong, .termin--abgesagt time { text-decoration: line-through; }
 .termine-list--past .termin-date { font-size: 1.125rem; }
 .termine > .more-link { align-self: flex-start; }
+.abo { display: flex; flex-direction: column; gap: 14px; padding: 28px; background: var(--tint); max-width: 56em; }
+.abo-ways { display: flex; flex-direction: column; }
+.abo-ways > li { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr); gap: 8px 28px; align-items: center; padding: 16px 0; border-top: 1px solid var(--ink); }
+.abo-ways > li > span:last-child { font-size: 1rem; color: var(--muted); }
+.abo-ways .button, .abo-ways .more-link { justify-self: start; }
+.abo-url { display: block; overflow-wrap: anywhere; font-size: 0.9375rem; color: var(--ink); }
+@media (max-width: 640px) { .abo { padding: 20px; } .abo-ways > li { grid-template-columns: 1fr; } }
 .termine-list:not(:has(li:not([hidden]))) { border-bottom: 0; }
 
 .bereiche { padding-block: 72px; }

@@ -80,7 +80,24 @@ export const terminePage = (ctx) => {
 ${sectionHead(ctx, { kicker: 'Demnächst', title: 'Termine', id: 'termine' })}
 <div class="stack-16">
 ${termineList(ctx, upcoming())}
-<p class="note">Alle Termine im eigenen Kalender: <a href="${feed.replace(/^https?:/, 'webcal:')}" data-track="kalender-abo">Kalender abonnieren</a> oder <a href="${ctx.root}termine.ics" download data-track="kalender">als Datei laden</a>. Abonniert aktualisiert er sich von selbst, wenn sich ein Termin ändert.</p>
+</div>
+<div class="abo">
+${heading(ctx.h + 1, 'sub-title', 'Alle Termine im eigenen Kalender')}
+<p>Wer den Kalender abonniert, hat neue Termine von selbst im Handy, und verlegte Termine rücken mit.</p>
+<ul class="abo-ways">
+<li>
+<a class="button" href="${feed.replace(/^https?:/, 'webcal:')}" data-feed="webcal" data-track="kalender-abo">Kalender abonnieren</a>
+<span>Öffnet die Kalender-App auf iPhone, Mac und in Outlook.</span>
+</li>
+<li>
+<span class="kontakt-row"><button type="button" class="copy" data-copy="${feed}" data-feed="copy" hidden>Kalender-Adresse kopieren</button><span class="copy-status" role="status" data-copy-status></span></span>
+<span>Für Google Kalender: am Computer unter „Weitere Kalender“ → „Per URL“ einfügen. <span class="abo-url" data-feed="text">${feed}</span></span>
+</li>
+<li>
+<a class="more-link" href="${ctx.root}termine.ics" download data-track="kalender">Als Datei laden</a>
+<span>Einmalig, für jeden Kalender. Spätere Änderungen kommen so nicht an.</span>
+</li>
+</ul>
 </div>
 ${old.length
     ? html`<div class="stack-16">

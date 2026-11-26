@@ -104,6 +104,11 @@ for (const file of htmlFiles) {
       continue;
     }
     const r = resolve(file, href);
+    if (href.startsWith('webcal:')) {
+      const target = href.replace(/^webcal:/, 'https:');
+      if (!target.startsWith(`${site.url}/`) || !existsSync(join(DIST, target.slice(site.url.length + 1)))) fail(where, `Kalender-Abo zeigt auf eine Datei, die es nicht gibt: ${href}`);
+      continue;
+    }
     if (!r) {
       if (href.startsWith('http:')) fail(where, `unverschlüsselter Link: ${href}`);
       if (href.startsWith('http') && !/rel="[^"]*noopener/.test(a)) fail(where, `externer Link ohne rel=noopener: ${href}`);

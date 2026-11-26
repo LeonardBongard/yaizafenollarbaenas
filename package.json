@@ -17,7 +17,8 @@
     "test": "npm run check && npm run check:browser && npm run check:functions",
     "check:functions": "node tests/check-functions.mjs",
     "check:launch": "node build.mjs && node tests/check-launch.mjs",
-    "termine": "node scripts/termine.mjs"
+    "termine": "node scripts/termine.mjs",
+    "check:controls": "node tests/check-controls.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",

@@ -31,6 +31,19 @@
     if (el) track(el.getAttribute('data-track'), el.textContent.trim().slice(0, 60), true);
   });
 
+  // ---- Calendar feed: the address of termine.ics on the host we are on, so
+  // subscribing works on any address the site is published under.
+  var feedLink = document.querySelector('link[rel="alternate"][type="text/calendar"]');
+  if (feedLink) {
+    var feedUrl = new URL(feedLink.getAttribute('href'), location.href).href;
+    document.querySelectorAll('[data-feed]').forEach(function (el) {
+      var kind = el.getAttribute('data-feed');
+      if (kind === 'webcal') el.href = feedUrl.replace(/^https?:/, 'webcal:');
+      if (kind === 'copy') el.setAttribute('data-copy', feedUrl);
+      if (kind === 'text') el.textContent = feedUrl;
+    });
+  }
+
   // ---- "Adresse kopieren", for everyone whose mail link opens nothing
   document.querySelectorAll('[data-copy]').forEach(function (button) {
     if (!navigator.clipboard) return;

@@ -160,6 +160,13 @@ try {
   const want = JSON.parse(readFileSync(join(ROOT, 'content/termine.json'), 'utf8')).termine.reduce((n, t) => n + t.dates.length, 0);
   check(`Kalender zum Abonnieren enthält alle ${want} Tage`, (feed.match(/BEGIN:VEVENT/g) || []).length === want);
   await page.goto(`${ORIGIN}/termine/`);
+  const abo = await page.locator('[data-feed="webcal"]').getAttribute('href');
+  check('„Kalender abonnieren“ zeigt auf den Kalender dieser Adresse, nicht auf eine fremde', abo === `webcal://localhost:${SITE}/termine.ics`, abo);
+  const reached = await page.request.get(abo.replace('webcal:', 'http:'));
+  check('und dort liegt wirklich ein Kalender', reached.ok() && /text\/calendar/.test(reached.headers()['content-type']) && /BEGIN:VEVENT/.test(await reached.text()));
+  await page.locator('[data-feed="copy"]').click();
+  await settle(page);
+  check('„Kalender-Adresse kopieren“ kopiert genau diese Adresse', (await page.evaluate(() => navigator.clipboard.readText())) === `http://localhost:${SITE}/termine.ics`);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.termin-links a[download]').first().click()]);
   check('„In den Kalender“ lädt eine .ics-Datei', download.suggestedFilename().endsWith('.ics'));
   await context.close();
