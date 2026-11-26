@@ -4,6 +4,7 @@
 
 import { html, raw } from './lib/html.mjs';
 import { picture, zoom, SIZES } from './lib/media.mjs';
+import { icon } from './lib/icons.mjs';
 import { readFileSync } from 'node:fs';
 import { site } from './data/site.mjs';
 import { upcoming, past, STATUS } from './lib/termine.mjs';
@@ -46,11 +47,11 @@ ${zoom(ctx, 'hero-floete-mikrofon', { alt: 'Yaiza Fenollar Baenas spielt Querfl�
 const external = (href) => /^https:/.test(href);
 
 // One date. In the archive (past dates) there is nothing to click or hide.
-const termin = (ctx, t, archive = false) => html`<li class="termin${t.status !== 'geplant' ? ` termin--${t.status}` : ''}"${archive ? '' : html` data-until="${t.until}"`}>
+const termin = (ctx, t, archive = false) => html`<li id="${t.id}" class="termin${t.status !== 'geplant' ? ` termin--${t.status}` : ''}"${archive ? '' : html` data-until="${t.until}"`}>
 <span class="termin-date">${t.dates.length === 1 ? html`<time datetime="${t.dates[0]}">${t.label}</time>` : t.label}${STATUS[t.status] ? html` <span class="badge">${STATUS[t.status]}</span>` : ''}</span>
 <span class="termin-what"><strong>${t.title}</strong>${t.sub ? html`<span>${t.sub}</span>` : ''}${t.status === 'verlegt' && t.was ? html`<span class="termin-note">Verlegt vom ${t.was}</span>` : ''}${t.note ? html`<span class="termin-note">${t.note}</span>` : ''}${archive
     ? ''
-    : html`<span class="termin-links">${t.link ? html`<a href="${external(t.link.href) ? t.link.href : ctx.root + t.link.href}"${external(t.link.href) ? html` rel="noopener external" data-track="termin-link"` : ''}>${t.link.label}</a>` : ''}${t.status === 'abgesagt' ? '' : html`<a href="${ctx.root}termine/${t.id}.ics" download data-track="kalender">In den Kalender<span class="vh">: ${t.title}</span></a>`}</span>`}</span>
+    : html`<span class="termin-links">${t.link ? html`<a href="${external(t.link.href) ? t.link.href : ctx.root + t.link.href}"${external(t.link.href) ? html` rel="noopener external" data-track="termin-link"` : ''}><span>${t.link.label}</span>${external(t.link.href) ? icon('external', 'icon--small') : ''}</a>` : ''}${t.status === 'abgesagt' ? '' : html`<a href="${ctx.root}termine/${t.id}.ics" download data-track="kalender">${icon('calendar')}<span>In den Kalender<span class="vh">: ${t.title}</span></span></a>`}<button type="button" class="share" data-share data-title="${t.title}" data-text="${t.label}, ${t.place}" data-url="${ctx.root}termine/#${t.id}" hidden>${icon('share')}<span>Teilen<span class="vh">: ${t.title}</span></span></button><span class="share-status" role="status" data-share-status></span></span>`}</span>
 <span class="termin-place">${t.place}${t.address ? html`<span class="termin-address">${t.address}</span>` : ''}</span>
 </li>`;
 
@@ -86,7 +87,7 @@ ${heading(ctx.h + 1, 'sub-title', 'Alle Termine im eigenen Kalender')}
 <p>Wer den Kalender abonniert, hat neue Termine von selbst im Handy, und verlegte Termine rücken mit.</p>
 <ul class="abo-ways">
 <li>
-<a class="button" href="${feed.replace(/^https?:/, 'webcal:')}" data-feed="webcal" data-track="kalender-abo">Kalender abonnieren</a>
+<a class="button" href="${feed.replace(/^https?:/, 'webcal:')}" data-feed="webcal" data-track="kalender-abo">${icon('calendar')}<span>Kalender abonnieren</span></a>
 <span>Öffnet die Kalender-App auf iPhone, Mac und in Outlook.</span>
 </li>
 <li>
@@ -94,7 +95,7 @@ ${heading(ctx.h + 1, 'sub-title', 'Alle Termine im eigenen Kalender')}
 <span>Für Google Kalender: am Computer unter „Weitere Kalender“ → „Per URL“ einfügen. <span class="abo-url" data-feed="text">${feed}</span></span>
 </li>
 <li>
-<a class="more-link" href="${ctx.root}termine.ics" download data-track="kalender">Als Datei laden</a>
+<a class="more-link icon-link" href="${ctx.root}termine.ics" download data-track="kalender">${icon('file')}<span>Als Datei laden</span></a>
 <span>Einmalig, für jeden Kalender. Spätere Änderungen kommen so nicht an.</span>
 </li>
 </ul>
@@ -343,7 +344,7 @@ const press = (ctx, { title, source, quote, href, link, hint }) => html`<li>
 ${heading(ctx.pressLevel, 'press-title', title)}
 <span class="press-source">${source}</span>
 ${quote ? html`<blockquote>${quote}</blockquote>` : ''}
-<span class="press-link"><a class="more-link" href="${href}" rel="noopener external">${link}<span class="vh"> (externe Seite)</span></a>${hint ? html` <span class="press-hint">${hint}</span>` : ''}</span>
+<span class="press-link"><a class="more-link icon-link" href="${href}" rel="noopener external">${/\.pdf/.test(href) ? icon('file') : ''}<span>${link}<span class="vh"> (externe Seite)</span></span>${icon('external', 'icon--small')}</a>${hint ? html` <span class="press-hint">${hint}</span>` : ''}</span>
 </li>`;
 
 export const presse = (ctx, level = ctx.h) => {
@@ -364,12 +365,12 @@ ${press(c, { title: 'Die Mäuschen von Wixhausen', source: 'Arheilger Post, 18. 
 // ---------------------------------------------------------------- Kontakt
 
 const mailRow = (subject) => html`<div class="kontakt-row">
-<a class="kontakt-mail" href="mailto:${site.email}?subject=${encodeURIComponent(subject)}" data-track="mail">${site.email}</a>
+<a class="kontakt-mail" href="mailto:${site.email}?subject=${encodeURIComponent(subject)}" data-track="mail">${icon('mail')}<span>${site.email}</span></a>
 <button type="button" class="copy" data-copy="${site.email}" hidden>Adresse kopieren</button>
 <span class="copy-status" role="status" data-copy-status></span>
 </div>`;
 
-const instagram = () => html`<p class="kontakt-more">Instagram: <a href="${site.instagram.url}" rel="noopener external" data-track="instagram">${site.instagram.handle}</a></p>`;
+const instagram = () => html`<p class="kontakt-more"><a class="icon-link" href="${site.instagram.url}" rel="noopener external" data-track="instagram">${icon('instagram')}<span><span class="vh">Instagram: </span>${site.instagram.handle}</span>${icon('external', 'icon--small')}</a></p>`;
 
 export const kontakt = (ctx, level = ctx.h, subject = 'Anfrage über die Website', thema = '') => html`
 <section class="wrap kontakt">
@@ -413,7 +414,7 @@ export const kontaktPage = (ctx) => html`
 <p>Deine Nachricht ist fertig ausgefüllt. Du musst nur noch auf Senden drücken.</p>
 <div class="send-buttons">
 <a class="button" data-way="mail" data-track="senden-mailprogramm" href="mailto:${site.email}">Im Mailprogramm öffnen</a>
-<a class="button button--line" data-way="gmail" data-track="senden-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1" rel="noopener external">In Gmail öffnen</a>
+<a class="button button--line" data-way="gmail" data-track="senden-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1" rel="noopener external"><span>In Gmail öffnen</span>${icon('external', 'icon--small')}</a>
 <span class="kontakt-row"><button type="button" class="copy" data-way="copy" data-copy="" hidden>Nachricht kopieren</button><span class="copy-status" role="status" data-copy-status></span></span>
 </div>
 <p class="note">Anderes Postfach? Kopiere die Nachricht und füge sie in eine neue E-Mail an ${site.email} ein.</p>

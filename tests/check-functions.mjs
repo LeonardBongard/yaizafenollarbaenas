@@ -153,6 +153,44 @@ try {
   check('wer „nicht verfolgen“ eingestellt hat, wird nicht gezählt', hits.length === before);
   await quiet.close();
 
+  console.log('Kleinigkeiten');
+  const phone = await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, locale: 'de-DE', permissions: ['clipboard-read', 'clipboard-write'] });
+  const q = await phone.newPage();
+  await q.goto(`${ORIGIN}/ueber-mich/#presse`);
+  check('„Presse“ ist im Menü markiert, wenn man bei der Presse ist', (await q.locator('[data-nav] a[aria-current="location"]').textContent()) === 'Presse');
+  await q.locator('[data-nav-toggle]').click();
+  check('der Menüknopf heißt offen „Schließen“', (await q.locator('[data-nav-toggle]').textContent()).trim() === 'Schließen');
+  await q.locator('[data-nav-toggle]').click();
+  check('und zu wieder „Menü“', (await q.locator('[data-nav-toggle]').textContent()).trim() === 'Menü');
+  const top = await q.evaluate(() => { window.scrollTo({ top: 1800, behavior: 'instant' }); return document.querySelector('.site-header').getBoundingClientRect().top; });
+  check('auf dem Handy bleibt die Kopfzeile beim Scrollen oben', top === 0, String(top));
+  await q.locator('.to-top').click();
+  await q.waitForFunction(() => window.scrollY < 5, null, { timeout: 5000 }).catch(() => {});
+  check('„Nach oben“ in der Fußzeile bringt nach oben', (await q.evaluate(() => window.scrollY)) < 5);
+  check('Fußzeile zeigt Mail und Instagram', (await q.locator('.footer-contact a').count()) === 2);
+  await q.goto(`${ORIGIN}/termine/`);
+  await q.locator('[data-share]').first().click();
+  await settle(q);
+  const shared = await q.evaluate(() => navigator.clipboard.readText());
+  check('„Teilen“ gibt Titel, Datum, Ort und den Link genau zu diesem Termin weiter', /Projektpräsentation/.test(shared) && /Fr, 4\. Dez\. 2026/.test(shared) && shared.endsWith(`${ORIGIN}/termine/#unternehmenswettbewerb-nebenan`), shared);
+  await q.goto(`${ORIGIN}/termine/#muellmonster-konzert-wixhausen`);
+  // (the page scrolls there smoothly: wait until it has arrived)
+  await q.waitForFunction(() => document.querySelector('#muellmonster-konzert-wixhausen').getBoundingClientRect().top < 400, null, { timeout: 5000 }).catch(() => {});
+  check('der geteilte Link führt zu genau diesem Termin', await q.locator('#muellmonster-konzert-wixhausen').evaluate((el) => el.matches(':target') && el.getBoundingClientRect().top < 400));
+  await q.goto(`${ORIGIN}/floete/`);
+  check('jedes Foto zeigt, dass es sich vergrößern lässt', (await q.locator('a[data-zoom] .zoom-hint:visible').count()) === (await q.locator('a[data-zoom]').count()));
+  await q.locator('a[data-zoom]').first().tap();
+  const swipe = (from, to) => q.evaluate(([a, b]) => {
+    const d = document.querySelector('dialog.lightbox');
+    const t = (x) => new Touch({ identifier: 1, target: d, clientX: x, clientY: 300 });
+    d.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], changedTouches: [t(a)], bubbles: true }));
+    d.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(b)], bubbles: true }));
+    return d.querySelector('.lightbox-count').textContent;
+  }, [from, to]);
+  check('Wischen nach links zeigt das nächste Foto', (await swipe(300, 60)) === 'Bild 2 von 8');
+  check('Wischen nach rechts das vorige', (await swipe(60, 300)) === 'Bild 1 von 8');
+  await phone.close();
+
   console.log('Termine');
   const ics = await (await page.request.get(`${ORIGIN}/termine/nacht-im-kinderzimmer-sonntag.ics`)).text();
   check('Kalenderdatei eines Termins: 24.1.2027, 11 Uhr deutscher Zeit', /BEGIN:VEVENT/.test(ics) && /DTSTART:20270124T100000Z/.test(ics) && /\r\n/.test(ics));

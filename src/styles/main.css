@@ -108,6 +108,10 @@ main:focus { outline: none; }
 
 .accent { color: var(--accent); }
 
+.icon { width: 1.15em; height: 1.15em; flex: none; }
+.icon--small { width: 0.8em; height: 0.8em; }
+.icon-link { display: inline-flex; align-items: center; gap: 0.45em; }
+
 /* Image crops */
 .r-4x5 { aspect-ratio: 4 / 5; }
 .r-3x2 { aspect-ratio: 3 / 2; }
@@ -239,7 +243,7 @@ main:focus { outline: none; }
   text-decoration: none;
 }
 .site-nav a:hover { text-decoration: underline; }
-.site-nav a[aria-current="page"] {
+.site-nav a[aria-current] {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -267,11 +271,16 @@ main:focus { outline: none; }
   background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
 }
 .nav-toggle[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+.nav-toggle[aria-expanded="true"]::before { height: 14px; border: 0; background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 44% 56%, transparent 56%); }
 
 /* The collapsed menu needs JavaScript, so it only applies where scripts run.
    Without scripting the links simply wrap below the name. */
 @media (max-width: 899px) {
-  .site-header { gap: 8px 12px; }
+  /* On phones the name and the menu stay in reach on long pages. */
+  html { scroll-padding-top: 84px; }
+  .site-header { gap: 8px 12px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 10px; box-shadow: 0 1px 0 var(--ink); }
+  .site-nav[data-open] { max-height: calc(100dvh - 80px); overflow-y: auto; }
+  .nav-toggle { min-width: 7.6em; justify-content: center; }
 }
 @media (max-width: 399px) {
   .brand { font-size: 1.0625rem; }
@@ -373,7 +382,13 @@ main:focus { outline: none; }
 .termin-what span { font-size: 1rem; color: var(--muted); }
 .termin-place { color: var(--muted); display: flex; flex-direction: column; }
 .termin-address { font-size: 1rem; }
-.termin-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.termin-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
+.termin-links a, .share { display: inline-flex; align-items: center; gap: 0.4em; }
+.share { padding: 8px 0 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+.share:hover { color: var(--accent-dark); }
+.termin-what .share-status { color: var(--focus); font-weight: 700; }
+.termin { scroll-margin-top: 90px; }
+.termin:target { box-shadow: inset 6px 0 0 var(--accent); padding-left: 18px; }
 .termin-what .termin-links a { padding: 8px 0 2px; font-weight: 700; color: var(--ink); }
 .termin-what .termin-note { color: var(--ink); font-weight: 600; }
 .badge {
@@ -431,7 +446,24 @@ main:focus { outline: none; }
 
 /* ------------------------------------------------------------ pictures */
 
-.zoom { display: block; cursor: zoom-in; }
+.zoom { display: block; position: relative; cursor: zoom-in; overflow: hidden; }
+.zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 12, 24, 0.72);
+  color: #FFFFFF;
+  font-size: 1rem;
+}
+.zoom img, .tile img { transition: transform 0.35s ease; }
+.zoom:hover img, .tile:hover img { transform: scale(1.035); }
+.zoom:hover .zoom-hint, .zoom:focus-visible .zoom-hint { background: var(--accent); }
+.tile picture { overflow: hidden; }
 
 .cards {
   display: grid;
@@ -517,6 +549,7 @@ main:focus { outline: none; }
 .press-source { font-size: 1rem; color: var(--muted); }
 .press blockquote { font-size: 1.1875rem; font-style: italic; max-width: 36em; }
 .more-link { display: inline-block; padding: 10px 0; font-weight: 700; }
+.more-link.icon-link { display: inline-flex; }
 .press-hint { font-size: 1rem; color: var(--muted); white-space: nowrap; }
 
 /* ------------------------------------------------------------ contact, footer */
@@ -545,6 +578,9 @@ main:focus { outline: none; }
   text-wrap: balance;
 }
 .kontakt-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
   align-self: flex-start;
   font-family: var(--display);
   font-size: clamp(1.375rem, 3.4vw, 2.5rem);
@@ -594,9 +630,13 @@ main:focus { outline: none; }
 .button--line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .button--line:hover { background: var(--ink); color: var(--bg); }
 .stack-20 > .kontakt-row .kontakt-mail { font-size: clamp(1.25rem, 2.2vw, 1.75rem); }
-.kontakt-more a { font-weight: 700; display: inline-block; padding: 10px 0; }
+.kontakt-more a { font-weight: 700; padding: 10px 0; font-size: 1.25rem; color: var(--ink); }
 
 .site-footer { border-top: 1px solid var(--ink); }
+.footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; padding-top: 24px; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+.footer-top a { padding: 10px 0; font-weight: 700; overflow-wrap: anywhere; }
+.footer-top + .footer-grid { padding-top: 12px; }
 .footer-grid {
   display: flex;
   flex-wrap: wrap;
@@ -703,6 +743,8 @@ main:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .zoom img, .tile img { transition: none; }
+  .zoom:hover img, .tile:hover img { transform: none; }
 }
 
 @media (forced-colors: active) {

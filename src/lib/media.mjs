@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { html } from './html.mjs';
+import { icon } from './icons.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../data/images.json', import.meta.url), 'utf8'));
 
@@ -48,7 +49,7 @@ export function picture(ctx, slug, { alt, sizes, ratio, pos, eager = false }) {
 
 /** A picture that opens large when activated (plain link without JavaScript). */
 export function zoom(ctx, slug, opts) {
-  return html`<a class="zoom" href="${largest(ctx, slug)}" data-zoom>${picture(ctx, slug, opts)}<span class="vh"> – Bild vergrößern</span></a>`;
+  return html`<a class="zoom" href="${largest(ctx, slug)}" data-zoom>${picture(ctx, slug, opts)}<span class="zoom-hint">${icon('expand')}</span><span class="vh"> – Bild vergrößern</span></a>`;
 }
 
 export const SIZES = {

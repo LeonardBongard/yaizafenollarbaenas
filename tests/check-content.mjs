@@ -26,6 +26,8 @@ const CHANGED = {
   'TITEL': null,
   ' aus „Strengthening Families“': null,
   'aus „Strengthening Families“': null,
+  // Instagram is an icon now; the word is still read out to screen readers.
+  'Instagram:': null,
   IMPRESSUM: 'Impressum',
   DATENSCHUTZ: 'Datenschutz',
 };

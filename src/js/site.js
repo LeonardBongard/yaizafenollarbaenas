@@ -160,8 +160,10 @@
   var toggle = document.querySelector('[data-nav-toggle]');
   var nav = document.querySelector('[data-nav]');
   if (toggle && nav) {
+    var navLabel = toggle.querySelector('[data-nav-label]');
     var setOpen = function (open) {
       toggle.setAttribute('aria-expanded', String(open));
+      if (navLabel) navLabel.textContent = open ? 'Schließen' : 'Menü';
       if (open) nav.setAttribute('data-open', '');
       else nav.removeAttribute('data-open');
     };
@@ -178,6 +180,35 @@
       }
     });
   }
+
+  // ---- "Presse" is a part of the Über-mich page: mark it in the menu while
+  // the visitor is there.
+  var markSection = function () {
+    document.querySelectorAll('[data-nav] a[href*="#"]').forEach(function (a) {
+      var here = a.pathname === location.pathname && a.hash && a.hash === location.hash;
+      if (here) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  markSection();
+  window.addEventListener('hashchange', markSection);
+
+  // ---- Share a date: the phone's own share sheet, otherwise copy the link
+  document.querySelectorAll('[data-share]').forEach(function (button) {
+    var status = button.parentNode.querySelector('[data-share-status]');
+    var url = new URL(button.getAttribute('data-url'), location.href).href;
+    var data = { title: button.getAttribute('data-title'), text: button.getAttribute('data-title') + ' · ' + button.getAttribute('data-text'), url: url };
+    if (!navigator.share && !navigator.clipboard) return;
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      track('termin-geteilt', data.title, true);
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      navigator.clipboard.writeText(data.text + '\n' + url).then(function () {
+        status.textContent = 'Link kopiert';
+        setTimeout(function () { status.textContent = ''; }, 4000);
+      });
+    });
+  });
 
   // ---- Hide dates that have passed since the last build
   var list = document.querySelector('[data-termine]');
@@ -253,6 +284,17 @@
   dialog.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') show(index - 1);
     if (e.key === 'ArrowRight') show(index + 1);
+  });
+  // Swipe left or right on a touch screen.
+  var startX = null;
+  dialog.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  dialog.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    startX = null;
+    // Not while the visitor has zoomed in with two fingers.
+    if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+    if (Math.abs(dx) > 60) show(index + (dx < 0 ? 1 : -1));
   });
   dialog.addEventListener('close', function () {
     img.removeAttribute('src');

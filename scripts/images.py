@@ -94,11 +94,7 @@ def main():
                 os.unlink(tmp.name)
         manifest[slug] = entry
 
-    # Social preview image (1200x630) from the hero photo.
-    hero = ImageOps.exif_transpose(
-        Image.open(os.path.join(SRC, "hero-floete-mikrofon.jpg"))).convert("RGB")
-    og = ImageOps.fit(hero, (1200, 630), Image.LANCZOS, centering=(0.62, 0.35))
-    og.save(os.path.join(OUT, "og.jpg"), "JPEG", quality=82, optimize=True, progressive=True)
+    # The social preview image (public/img/og.jpg) is made by scripts/og.mjs.
 
     icons()
 

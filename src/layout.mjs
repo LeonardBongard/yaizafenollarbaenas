@@ -2,6 +2,7 @@
 
 import { html, raw } from './lib/html.mjs';
 import { site, areas } from './data/site.mjs';
+import { icon } from './lib/icons.mjs';
 
 // No inline scripts or styles anywhere, no third-party hosts: everything the
 // browser loads comes from this site. GitHub Pages cannot send HTTP headers,
@@ -35,7 +36,7 @@ const navItems = (ctx) => {
 const header = (ctx) => html`
 <header class="site-header wrap">
 <a class="brand" href="${ctx.home}"${ctx.path === '' && ctx.variant === 'multi' ? html` aria-current="page"` : ''}>${site.name}</a>
-<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnavigation" data-nav-toggle>Menü</button>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnavigation" data-nav-toggle><span data-nav-label>Menü</span></button>
 <nav class="site-nav" id="hauptnavigation" aria-label="Hauptnavigation" data-nav>
 <ul>${navItems(ctx)}</ul>
 </nav>
@@ -43,6 +44,13 @@ const header = (ctx) => html`
 
 const footer = (ctx) => html`
 <footer class="site-footer">
+<div class="wrap footer-top">
+<ul class="footer-contact">
+<li><a class="icon-link" href="mailto:${site.email}" data-track="mail">${icon('mail')}<span>${site.email}</span></a></li>
+<li><a class="icon-link" href="${site.instagram.url}" rel="noopener external" data-track="instagram">${icon('instagram')}<span><span class="vh">Instagram: </span>${site.instagram.handle}</span></a></li>
+</ul>
+<a class="icon-link to-top" href="#oben">${icon('up')}<span>Nach oben</span></a>
+</div>
 <div class="wrap footer-grid">
 <span>© ${site.year} ${site.name}</span>
 <span class="footer-credits">${site.credits}</span>
@@ -80,7 +88,7 @@ ${page.noindex ? html`<meta name="robots" content="noindex">` : html`<link rel="
 <meta property="og:image" content="${site.url}/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Yaiza Fenollar Baenas spielt Querflöte an einem Mikrofon">
+<meta property="og:image:alt" content="Yaiza Fenollar Baenas, Musikvermittlerin, Musikpädagogin, Flötistin. Foto: Sie spielt Querflöte an einem Mikrofon.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${site.url}/img/og.jpg">
 <meta name="theme-color" content="#F5F3F6">
@@ -96,7 +104,7 @@ ${page.noindex ? html`<meta name="robots" content="noindex">` : html`<link rel="
 <script src="${ctx.root}${ctx.assets.js}" defer></script>
 ${(page.schema || []).map(jsonLd)}
 </head>
-<body${site.analytics.endpoint ? html` data-analytics="${site.analytics.endpoint}"` : ''}>
+<body id="oben"${site.analytics.endpoint ? html` data-analytics="${site.analytics.endpoint}"` : ''}>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 ${header(ctx)}
 <main id="inhalt" tabindex="-1">
