@@ -1,0 +1,342 @@
+{
+ "duo-flutare": {
+  "height": 1300,
+  "width": 1300,
+  "widths": [
+   480,
+   800,
+   1200,
+   1300
+  ]
+ },
+ "duo-wenjun-qiu": {
+  "height": 1300,
+  "width": 1003,
+  "widths": [
+   480,
+   800,
+   1003
+  ]
+ },
+ "erste-toene": {
+  "height": 1200,
+  "width": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "flambingo-sinfonie": {
+  "height": 592,
+  "width": 568,
+  "widths": [
+   480,
+   568
+  ]
+ },
+ "floete-blasorchester": {
+  "height": 1390,
+  "width": 1100,
+  "widths": [
+   480,
+   800,
+   1100
+  ]
+ },
+ "floete-jam": {
+  "height": 1001,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "floete-musical": {
+  "height": 423,
+  "width": 567,
+  "widths": [
+   480,
+   567
+  ]
+ },
+ "floete-performance": {
+  "height": 1200,
+  "width": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "floete-solo": {
+  "height": 1500,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "floete-studio": {
+  "height": 1186,
+  "width": 1400,
+  "widths": [
+   480,
+   800,
+   1200,
+   1400
+  ]
+ },
+ "hero-floete-mikrofon": {
+  "height": 1000,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "licht-lichterkreis": {
+  "height": 1400,
+  "width": 1050,
+  "widths": [
+   480,
+   800,
+   1050
+  ]
+ },
+ "licht-malerei": {
+  "height": 1400,
+  "width": 1050,
+  "widths": [
+   480,
+   800,
+   1050
+  ]
+ },
+ "lieder-muellmonster": {
+  "height": 1200,
+  "width": 970,
+  "widths": [
+   480,
+   800,
+   970
+  ]
+ },
+ "lieder-ukulele": {
+  "height": 1237,
+  "width": 1082,
+  "widths": [
+   480,
+   800,
+   1082
+  ]
+ },
+ "llorona": {
+  "height": 996,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "mittendrin": {
+  "height": 860,
+  "width": 1199,
+  "widths": [
+   480,
+   800,
+   1199
+  ]
+ },
+ "moderation": {
+  "height": 1125,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "muellmonster-konzert": {
+  "height": 1125,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "orchester-piccolo": {
+  "height": 1080,
+  "width": 1350,
+  "widths": [
+   480,
+   800,
+   1200,
+   1350
+  ]
+ },
+ "portrait": {
+  "height": 1500,
+  "width": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "projekt-alte-oper-workshop": {
+  "height": 1012,
+  "width": 1350,
+  "widths": [
+   480,
+   800,
+   1200,
+   1350
+  ]
+ },
+ "projekt-boomwhackers": {
+  "height": 1089,
+  "width": 1091,
+  "widths": [
+   480,
+   800,
+   1091
+  ]
+ },
+ "projekt-ferienworkshop-flyer": {
+  "height": 1345,
+  "width": 1132,
+  "widths": [
+   480,
+   800,
+   1132
+  ]
+ },
+ "projekt-performance": {
+  "height": 800,
+  "width": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "projekt-solistin-plakat": {
+  "height": 848,
+  "width": 1128,
+  "widths": [
+   480,
+   800,
+   1128
+  ]
+ },
+ "projekt-sommerklaenge": {
+  "height": 990,
+  "width": 1320,
+  "widths": [
+   480,
+   800,
+   1200,
+   1320
+  ]
+ },
+ "unterricht-boomwhacker-malen": {
+  "height": 1300,
+  "width": 1101,
+  "widths": [
+   480,
+   800,
+   1101
+  ]
+ },
+ "unterricht-congas": {
+  "height": 1100,
+  "width": 619,
+  "widths": [
+   480,
+   619
+  ]
+ },
+ "unterricht-garten": {
+  "height": 1219,
+  "width": 1500,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "unterricht-klangbausteine": {
+  "height": 1100,
+  "width": 619,
+  "widths": [
+   480,
+   619
+  ]
+ },
+ "unterricht-lucy": {
+  "height": 1100,
+  "width": 618,
+  "widths": [
+   480,
+   618
+  ]
+ },
+ "unterricht-luftpolster": {
+  "height": 1933,
+  "width": 1450,
+  "widths": [
+   480,
+   800,
+   1200,
+   1450
+  ]
+ },
+ "unterricht-mauseohren": {
+  "height": 1373,
+  "width": 1030,
+  "widths": [
+   480,
+   800,
+   1030
+  ]
+ },
+ "unterricht-tuecherfluss": {
+  "height": 2576,
+  "width": 1450,
+  "widths": [
+   480,
+   800,
+   1200,
+   1450
+  ]
+ },
+ "unterricht-xylophone": {
+  "height": 1100,
+  "width": 619,
+  "widths": [
+   480,
+   619
+  ]
+ },
+ "wichtelgeschichte": {
+  "height": 1050,
+  "width": 1400,
+  "widths": [
+   480,
+   800,
+   1200,
+   1400
+  ]
+ }
+}

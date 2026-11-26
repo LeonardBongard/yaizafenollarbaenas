@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+._*
+
+# Raw input from the customer (PDF print of her draft). It shows a private
+# phone number on a flyer, and this repository is public.
+static/input_raw/
+
+# Local test output
+tests/.out/
+
+# Review boards: contain screenshots of the old site with private contact data
+docs/gate-*/
