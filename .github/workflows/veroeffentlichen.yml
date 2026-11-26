@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   bauen:
-    runs-on: ubuntu-latest
+    # Fest auf 24.04: Der Testbrowser (Playwright 1.60) kennt neuere Ubuntu-Versionen noch nicht.
+    runs-on: ubuntu-24.04
     env:
       ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
       FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
