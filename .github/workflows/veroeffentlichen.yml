@@ -30,10 +30,10 @@ jobs:
       ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
       FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -43,7 +43,7 @@ jobs:
         run: npm test
       - name: Endgültiger Bau
         run: node build.mjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -55,4 +55,4 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
