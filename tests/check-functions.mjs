@@ -66,7 +66,11 @@ try {
   console.log('Hörbeispiele');
   await page.goto(`${ORIGIN}/lieder/`);
   const players = page.locator('[data-player]');
-  check('zwei Player, der eigene Knopf ersetzt den Browser-Player', (await players.count()) === 2 && (await page.locator('audio[controls]').count()) === 0);
+  check('drei Player, der eigene Knopf ersetzt den Browser-Player', (await players.count()) === 3 && (await page.locator('audio[controls]').count()) === 0);
+  const real = players.filter({ hasText: 'Strengthening Families' });
+  check('das Medley aus „Strengthening Families“ ist da, als echte Aufnahme (nicht als Beispielton)', (await real.count()) === 1 && /^Medley aus/.test((await real.locator('strong').innerText()).trim()) && /^Hörbeispiel/.test((await real.locator('.song-meta').innerText()).trim()) && /strengthening-families\.mp3$/.test(await real.locator('audio').getAttribute('src')));
+  const length = await real.locator('audio').evaluate((a) => new Promise((r) => { if (a.duration > 0) return r(a.duration); a.addEventListener('loadedmetadata', () => r(a.duration)); a.preload = 'metadata'; a.load(); setTimeout(() => r(-1), 8000); }));
+  check('zwei Ausschnitte, beide ausgeblendet (8 und 15 Sekunden Musik): zusammen 27,5 Sekunden', length >= 26.5 && length <= 28.5, String(length));
   await players.nth(0).locator('[data-play]').click();
   await page.waitForFunction(() => document.querySelector('[data-player] audio').currentTime > 0.2, null, { timeout: 8000 }).catch(() => {});
   const first = await players.nth(0).locator('audio').evaluate((a) => ({ paused: a.paused, t: a.currentTime, d: a.duration }));

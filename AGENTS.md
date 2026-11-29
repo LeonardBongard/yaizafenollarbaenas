@@ -37,9 +37,11 @@ Felder: `id`, `dates` (ein oder mehrere Tage), `time`, `title`, `sub`, `place`,
 
 ## Hörbeispiele
 
-`content/lieder.json`. Datei nach `public/audio/` legen, bei `file` eintragen,
-`"platzhalter": true` entfernen. Die drei `beispielton-*.mp3` sind
-synthetische Platzhalter.
+`content/lieder.json`. Aufnahme mit `bash scripts/hoerbeispiel.sh AUFNAHME NAME`
+zuschneiden (8 Sekunden, dann ausgeblendet; landet in `public/audio/`; eine
+zweite Aufnahme lässt sich als Medley anhängen, siehe Kopf des Skripts), bei
+`file` eintragen, `"platzhalter": true` entfernen. Die `beispielton-*.mp3` sind
+synthetische Platzhalter. „Strengthening Families“ ist eine echte Aufnahme.
 
 ## Nach jeder Änderung
 

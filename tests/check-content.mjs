@@ -22,14 +22,18 @@ const CHANGED = {
   // Placeholders in the draft's footer are real links now.
   // The samples play now (example tones until the recordings arrive).
   'Hörbeispiel folgt': 'Beispielton, Aufnahme folgt',
-  // Shown again as soon as the song has a title (content/lieder.json).
-  'TITEL': null,
-  ' aus „Strengthening Families“': null,
-  'aus „Strengthening Families“': null,
+  // Her Instagram name has no dot (the draft had one).
+  '@kleine.klangmacher': '@kleineklangmacher',
+  // Two songs in one recording, no titles: "Medley aus …".
+  'TITEL': 'Medley',
   // Instagram is an icon now; the word is still read out to screen readers.
   'Instagram:': null,
   IMPRESSUM: 'Impressum',
   DATENSCHUTZ: 'Datenschutz',
+};
+
+const LINK_CHANGED = {
+  'https://www.instagram.com/kleine.klangmacher/': 'https://www.instagram.com/kleineklangmacher/',
 };
 
 const ALT_CHANGED = {
@@ -68,7 +72,7 @@ for (const [name, files] of Object.entries(versions)) {
     ...draft.texts.filter((t) => CHANGED[t] !== null && !text.includes(flat(CHANGED[t] ?? t))).map((t) => `Text: ${t}`),
     ...draft.alts.filter((a) => ALT_CHANGED[a] !== null && !raw.includes(`alt="${ALT_CHANGED[a] ?? a}"`)).map((a) => `Bildbeschreibung: ${a}`),
     // (a link may gain a "#page=7" anchor or a mail subject)
-    ...draft.links.filter((l) => !raw.includes(`href="${l}"`) && !raw.includes(`href="${l}#`) && !raw.includes(`href="${l}?subject=`)).map((l) => `Link: ${l}`),
+    ...draft.links.map((l) => LINK_CHANGED[l] ?? l).filter((l) => !raw.includes(`href="${l}"`) && !raw.includes(`href="${l}#`) && !raw.includes(`href="${l}?subject=`)).map((l) => `Link: ${l}`),
   ];
   console.log(`${name}: ${draft.texts.length} Texte, ${draft.alts.length} Bildbeschreibungen, ${draft.links.length} Links geprüft, ${missing.length} fehlen`);
   for (const m of missing) console.log(`  FEHLT  ${m}`);

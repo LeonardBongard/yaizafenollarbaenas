@@ -7,7 +7,7 @@ export const site = {
   // links, the sitemap and social previews. Change it when the domain is decided.
   url: process.env.SITE_URL || 'https://leonardbongard.github.io/yaizafenollarbaenas',
   email: 'kleineklangmacher@gmx.de',
-  instagram: { handle: '@kleine.klangmacher', url: 'https://www.instagram.com/kleine.klangmacher/' },
+  instagram: { handle: '@kleineklangmacher', url: 'https://www.instagram.com/kleineklangmacher/' },
   year: 2026,
   // Besucherzählung ohne Cookies. Leer = aus. Erwartet die Zähl-Adresse eines
   // GoatCounter-kompatiblen Dienstes, z. B. https://NAME.goatcounter.com/count

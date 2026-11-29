@@ -1,5 +1,5 @@
 {
-  "$comment": "Hörbeispiele. file liegt in public/audio/. platzhalter: true heißt: synthetischer Beispielton, noch keine echte Aufnahme. Ein Lied ohne Titel wird nicht gezeigt.",
+  "$comment": "Hörbeispiele. file liegt in public/audio/. platzhalter: true heißt: synthetischer Beispielton, noch keine echte Aufnahme. Ein Lied ohne Titel heißt auf der Seite „Lied aus …“ (from; label ersetzt das Wort „Lied“) und wird erst gezeigt, wenn es eine echte Aufnahme hat. Aufnahmen schneidet scripts/hoerbeispiel.sh zu.",
   "lieder": [
     {
       "title": "Müll für alle",
@@ -8,9 +8,9 @@
     },
     {
       "title": null,
+      "label": "Medley",
       "from": "Strengthening Families",
-      "file": "beispielton-2.mp3",
-      "platzhalter": true
+      "file": "strengthening-families.mp3"
     },
     {
       "title": "Ich bin ein Ukulele",

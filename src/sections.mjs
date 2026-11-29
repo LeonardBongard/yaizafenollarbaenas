@@ -279,8 +279,11 @@ ${figure(ctx, { img: 'projekt-alte-oper-workshop', alt: 'Bunte Tücher, eine Tro
 const ICON_PLAY = raw('<svg class="i-play" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg><svg class="i-pause" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg>');
 
 const song = (ctx, s) => {
-  const name = s.title || `Lied aus „${s.from}“`;
-  const title = s.title || html`<span class="todo">TITEL</span> aus „<span lang="en">${s.from}</span>“`;
+  const word = s.label || 'Lied';
+  const name = s.title || `${word} aus „${s.from}“`;
+  // No title yet: with a real recording the song is named after where it is
+  // from; with only an example tone it stays a draft with a marked gap.
+  const title = s.title || html`${s.platzhalter ? html`<span class="todo">TITEL</span>` : word} aus „<span lang="en">${s.from}</span>“`;
   if (!s.file) return html`<li class="song"><span class="song-text"><strong>${title}</strong><span class="song-meta">Hörbeispiel folgt</span></span></li>`;
   return html`<li class="song" data-player>
 <button type="button" class="song-play" data-play data-name="${name}" aria-label="${name} abspielen" hidden>${ICON_PLAY}</button>
@@ -303,7 +306,7 @@ ${heading(ctx.h, 'section-title', 'Kinderlieder und Kompositionen', 'lieder')}
 <div class="songs">
 ${heading(ctx.h + 1, 'sub-title', 'Hörbeispiele')}
 <ul class="rule-list">
-${SONGS.filter((s) => s.title || process.env.DRAFTS).map((s) => song(ctx, s))}
+${SONGS.filter((s) => s.title || (s.file && !s.platzhalter) || process.env.DRAFTS).map((s) => song(ctx, s))}
 </ul>
 </div>
 </div>
