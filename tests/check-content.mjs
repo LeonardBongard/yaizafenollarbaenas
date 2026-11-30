@@ -22,6 +22,8 @@ const CHANGED = {
   // Placeholders in the draft's footer are real links now.
   // The samples play now (example tones until the recordings arrive).
   'Hörbeispiel folgt': 'Beispielton, Aufnahme folgt',
+  // The song is called "Das Müllmonster" (the draft said "Müll für alle").
+  'Müll für alle': 'Das Müllmonster',
   // Her Instagram name has no dot (the draft had one).
   '@kleine.klangmacher': '@kleineklangmacher',
   // Two songs in one recording, no titles: "Medley aus …".

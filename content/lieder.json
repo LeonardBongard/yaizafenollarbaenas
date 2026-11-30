@@ -1,10 +1,9 @@
 {
-  "$comment": "Hörbeispiele. file liegt in public/audio/. platzhalter: true heißt: synthetischer Beispielton, noch keine echte Aufnahme. Ein Lied ohne Titel heißt auf der Seite „Lied aus …“ (from; label ersetzt das Wort „Lied“) und wird erst gezeigt, wenn es eine echte Aufnahme hat. Aufnahmen schneidet scripts/hoerbeispiel.sh zu.",
+  "$comment": "Hörbeispiele. file liegt in public/audio/. platzhalter: true heißt: synthetischer Beispielton, noch keine echte Aufnahme. Ein Lied ohne Titel heißt auf der Seite „Lied aus …“ (from; label ersetzt das Wort „Lied“) und wird erst gezeigt, wenn es eine echte Aufnahme hat. Aufnahmen schneidet scripts/hoerbeispiel.py zu.",
   "lieder": [
     {
-      "title": "Müll für alle",
-      "file": "beispielton-1.mp3",
-      "platzhalter": true
+      "title": "Das Müllmonster",
+      "file": "das-muellmonster.mp3"
     },
     {
       "title": null,

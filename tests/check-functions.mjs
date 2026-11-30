@@ -67,6 +67,10 @@ try {
   await page.goto(`${ORIGIN}/lieder/`);
   const players = page.locator('[data-player]');
   check('drei Player, der eigene Knopf ersetzt den Browser-Player', (await players.count()) === 3 && (await page.locator('audio[controls]').count()) === 0);
+  const muell = players.filter({ hasText: 'Das Müllmonster' });
+  const seconds = (player) => player.locator('audio').evaluate((a) => new Promise((r) => { if (a.duration > 0) return r(a.duration); a.addEventListener('loadedmetadata', () => r(a.duration)); a.preload = 'metadata'; a.load(); setTimeout(() => r(-1), 8000); }));
+  const muellLength = await seconds(muell);
+  check('„Das Müllmonster“ ist eine echte Aufnahme: 45 Sekunden plus Ausblenden', /^Hörbeispiel/.test((await muell.locator('.song-meta').innerText()).trim()) && /das-muellmonster\.mp3$/.test(await muell.locator('audio').getAttribute('src')) && muellLength >= 45.5 && muellLength <= 47.5, String(muellLength));
   const real = players.filter({ hasText: 'Strengthening Families' });
   check('das Medley aus „Strengthening Families“ ist da, als echte Aufnahme (nicht als Beispielton)', (await real.count()) === 1 && /^Medley aus/.test((await real.locator('strong').innerText()).trim()) && /^Hörbeispiel/.test((await real.locator('.song-meta').innerText()).trim()) && /strengthening-families\.mp3$/.test(await real.locator('audio').getAttribute('src')));
   const length = await real.locator('audio').evaluate((a) => new Promise((r) => { if (a.duration > 0) return r(a.duration); a.addEventListener('loadedmetadata', () => r(a.duration)); a.preload = 'metadata'; a.load(); setTimeout(() => r(-1), 8000); }));

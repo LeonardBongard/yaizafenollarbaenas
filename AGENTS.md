@@ -37,11 +37,13 @@ Felder: `id`, `dates` (ein oder mehrere Tage), `time`, `title`, `sub`, `place`,
 
 ## Hörbeispiele
 
-`content/lieder.json`. Aufnahme mit `bash scripts/hoerbeispiel.sh AUFNAHME NAME`
-zuschneiden (8 Sekunden, dann ausgeblendet; landet in `public/audio/`; eine
-zweite Aufnahme lässt sich als Medley anhängen, siehe Kopf des Skripts), bei
-`file` eintragen, `"platzhalter": true` entfernen. Die `beispielton-*.mp3` sind
-synthetische Platzhalter. „Strengthening Families“ ist eine echte Aufnahme.
+`content/lieder.json`. Aufnahme (Ton oder Video) mit
+`python3 scripts/hoerbeispiel.py NAME "DATEI@AB-BIS"` zuschneiden: Ausschnitt,
+am Ende ausgeblendet, auf Wunsch eingeblendet, mehrere Teile als Medley (siehe
+Kopf des Skripts). Das Ergebnis landet in `public/audio/`; bei `file`
+eintragen und `"platzhalter": true` entfernen. Die `beispielton-*.mp3` sind
+synthetische Platzhalter. „Das Müllmonster“ und das Medley aus „Strengthening
+Families“ sind echte Aufnahmen.
 
 ## Nach jeder Änderung
 
