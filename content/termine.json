@@ -19,7 +19,11 @@
       "time": "11 Uhr",
       "title": "Eine Nacht im Kinderzimmer … wo Klänge Freunde werden",
       "sub": "Kinderkonzert, Concertino Piccolino für 4- bis 8-Jährige",
-      "place": "Sommertheater Detmold"
+      "place": "Sommertheater Detmold",
+      "link": {
+        "href": "https://www.adticket.de/Eine-Nacht-im-Kinderzimmer-wo-Klaenge-Freunde-werden/Detmold-Sommertheater/24-01-2027_11-00.html",
+        "label": "Tickets"
+      }
     },
     {
       "id": "nacht-im-kinderzimmer-montag",
