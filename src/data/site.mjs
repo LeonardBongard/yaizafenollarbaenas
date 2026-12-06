@@ -5,7 +5,7 @@ export const site = {
   roles: ['Musikvermittlerin', 'Musikpädagogin', 'Flötistin'],
   // Public address of the site, without a trailing slash. Used for canonical
   // links, the sitemap and social previews. Change it when the domain is decided.
-  url: process.env.SITE_URL || 'https://leonardbongard.github.io/yaizafenollarbaenas',
+  url: process.env.SITE_URL || 'https://kleineklangmacher.de',
   email: 'kleineklangmacher@gmx.de',
   instagram: { handle: '@kleineklangmacher', url: 'https://www.instagram.com/kleineklangmacher/' },
   year: 2026,

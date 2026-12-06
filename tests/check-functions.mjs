@@ -19,6 +19,7 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { upcoming } from '../src/lib/termine.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUT = 'tests/.out/dist-fn';
@@ -180,7 +181,9 @@ try {
   await q.locator('[data-share]').first().click();
   await settle(q);
   const shared = await q.evaluate(() => navigator.clipboard.readText());
-  check('„Teilen“ gibt Titel, Datum, Ort und den Link genau zu diesem Termin weiter', /Projektpräsentation/.test(shared) && /Fr, 4\. Dez\. 2026/.test(shared) && shared.endsWith(`${ORIGIN}/termine/#unternehmenswettbewerb-nebenan`), shared);
+  // (the first upcoming event: which one that is changes as dates pass)
+  const next = upcoming()[0];
+  check('„Teilen“ gibt Titel, Datum, Ort und den Link genau zu diesem Termin weiter', shared.includes(next.title) && shared.includes(next.label) && shared.includes(next.place) && shared.endsWith(`${ORIGIN}/termine/#${next.id}`), shared);
   await q.goto(`${ORIGIN}/termine/#muellmonster-konzert-wixhausen`);
   // (the page scrolls there smoothly: wait until it has arrived)
   await q.waitForFunction(() => document.querySelector('#muellmonster-konzert-wixhausen').getBoundingClientRect().top < 400, null, { timeout: 5000 }).catch(() => {});
@@ -245,7 +248,7 @@ try {
   const ics = await (await page.request.get(`${ORIGIN}/termine/nacht-im-kinderzimmer-sonntag.ics`)).text();
   check('Kalenderdatei eines Termins: 24.1.2027, 11 Uhr deutscher Zeit', /BEGIN:VEVENT/.test(ics) && /DTSTART:20270124T100000Z/.test(ics) && /\r\n/.test(ics));
   const feed = await (await page.request.get(`${ORIGIN}/termine.ics`)).text();
-  const want = JSON.parse(readFileSync(join(ROOT, 'content/termine.json'), 'utf8')).termine.reduce((n, t) => n + t.dates.length, 0);
+  const want = upcoming().reduce((n, t) => n + t.dates.length, 0);
   check(`Kalender zum Abonnieren enthält alle ${want} Tage`, (feed.match(/BEGIN:VEVENT/g) || []).length === want);
   await page.goto(`${ORIGIN}/termine/`);
   const abo = await page.locator('[data-feed="webcal"]').getAttribute('href');
