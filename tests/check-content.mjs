@@ -28,6 +28,8 @@ const CHANGED = {
   '@kleine.klangmacher': '@kleineklangmacher',
   // Two songs in one recording, no titles: "Medley aus …".
   'TITEL': 'Medley',
+  // "Nebenan" won the 3rd prize (certificate of 4 Dec 2026).
+  'Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold': '3. Preis im Wettbewerb „Unternehmen: Musik“ 2026 der Hochschule für Musik Detmold, für mein Projekt „Nebenan“',
   // Instagram is an icon now; the word is still read out to screen readers.
   'Instagram:': null,
   IMPRESSUM: 'Impressum',

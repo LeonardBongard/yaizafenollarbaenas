@@ -149,7 +149,7 @@ ${heading(ctx.h, 'sub-title', 'Stipendien und Auszeichnungen')}
 <ul class="rule-list rule-list--plain">
 <li>Richard-Wagner-Stipendiatin 2024</li>
 <li>Stipendium der Wohltätigkeitsanstalt zur Einigkeit, Frankfurt, 2026</li>
-<li>Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold</li>
+<li>3. Preis im Wettbewerb „Unternehmen: Musik“ 2026 der Hochschule für Musik Detmold, für mein Projekt „Nebenan“</li>
 </ul>
 <a class="more-link" href="${ctx.href('ueber')}">Über mich</a>
 </div>
@@ -247,7 +247,7 @@ ${sectionHead(ctx, { kicker: 'Bühne', title: 'Flöte', id: 'floete', lead: 'Von
 ${figure(ctx, { img: 'floete-solo', alt: 'Yaiza spielt Querflöte vor einer Orgel', ratio: '1x1', pos: [50, 30], title: 'Solo', text: 'Stipendiatenkonzert des Richard-Wagner-Stipendiums, Dr. Hoch’s Konservatorium, Februar 2024' })}
 ${figure(ctx, { img: 'orchester-piccolo', alt: 'Blick in die Holzbläser eines Orchesters, Yaiza am Piccolo', ratio: '1x1', pos: [18, 50], title: 'Orchester', text: 'Flöte und Piccolo im sinfonischen Orchester (Alte Oper Frankfurt, 2024)' })}
 ${figure(ctx, { img: 'floete-performance', alt: 'Yaiza spielt barfuß Flöte in einem Raum aus Beton', ratio: '1x1', pos: [50, 30], title: 'Performance', text: 'Offenbach, August 2023' })}
-${figure(ctx, { img: 'floete-jam', alt: 'Yaiza am Mikrofon neben zwei Saxofonen im blauen Bühnenlicht', ratio: '1x1', pos: [30, 50], title: 'Jam Sessions', text: 'Flöte und Gesang, frei und mit Band. Mit Saxophonist Leon Bender.' })}
+${figure(ctx, { img: 'floete-jam', alt: 'Yaiza am Mikrofon neben zwei Saxofonen im blauen Bühnenlicht', ratio: '1x1', pos: [30, 50], title: 'Jam Sessions', text: 'Flöte und Gesang, frei und mit Band. Mit Saxophonist Leon Binder.' })}
 ${figure(ctx, { img: 'floete-musical', alt: 'Yaiza spielt mit Kopfhörern Flöte im Musicalorchester', ratio: '1x1', pos: [70, 50], title: 'Musical', text: html`„<span lang="en">Jekyll &amp; Hyde</span>“ im Orchester des Vereins Musical Inc., Juni 2026` })}
 ${figure(ctx, { img: 'floete-blasorchester', alt: 'Yaiza spielt Flöte im Freien, neben ihr Hartmut Opfermann am Vibrafon, im Hintergrund Publikum', ratio: '1x1', pos: [50, 12], title: 'Blasorchester', text: 'Sommerserenade „Sommernacht, Musik und Wein“ mit dem Sinfonischen Blasorchester der TSG Wixhausen, Juli 2025. Am Vibrafon: Hartmut Opfermann.' })}
 ${figure(ctx, { img: 'floete-studio', alt: 'Yaiza mit Flöte und Kopfhörern im Tonstudio, neben ihr Nils Nikoleizig am Mischpult', ratio: '1x1', title: 'Studio', text: 'Filmmusik für „Ammoniten – Schönheit gebannt in Stein“ (HIDIC Productions), aufgenommen mit Nils Nikoleizig' })}
@@ -340,7 +340,7 @@ ${heading(ctx.h + 1, 'sub-title', 'Stipendien und Auszeichnungen')}
 <ul class="rule-list rule-list--plain">
 <li>Richard-Wagner-Stipendiatin 2024</li>
 <li>Stipendium der Wohltätigkeitsanstalt zur Einigkeit, Frankfurt, 2026</li>
-<li>Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold</li>
+<li>3. Preis im Wettbewerb „Unternehmen: Musik“ 2026 der Hochschule für Musik Detmold, für mein Projekt „Nebenan“</li>
 </ul>
 </div>
 </div>

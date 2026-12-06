@@ -143,7 +143,7 @@ const nebenan = (ctx) => html`
 <div class="section-head">
 <p class="kicker">Projekt</p>
 <h1 class="section-title">„Nebenan“</h1>
-<p class="lead">${todo('EIN SATZ: WAS IST „NEBENAN“?')}</p>
+<p class="lead">${'Musikalische Früherziehung mit Entspannungskurs für Eltern.'}</p>
 </div>
 <div class="grid-2">
 <div class="projekt-photo">${todo('FOTO ODER SKIZZE ZUM PROJEKT')}</div>
@@ -153,7 +153,7 @@ const nebenan = (ctx) => html`
 ${fact('Für wen', todo('ZIELGRUPPE, ALTER'))}
 ${fact('Format', todo('KONZERT, WORKSHOP, REIHE …'))}
 ${fact('Mit', todo('BETEILIGTE, PARTNER'))}
-${fact('Stand', 'Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold. Präsentation am 4. Dezember 2026 im Kupfersaal.')}
+${fact('Stand', '3. Preis im Wettbewerb „Unternehmen: Musik“ 2026 der Hochschule für Musik Detmold, verliehen am 4. Dezember 2026.')}
 </dl>
 </div>
 </div>
