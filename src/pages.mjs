@@ -85,7 +85,6 @@ const datenschutz = () => html`
 <section class="wrap section legal">
 <p class="kicker">Rechtliches</p>
 <h1 class="section-title section-title--medium">Datenschutz</h1>
-<p class="draft-note"><strong>Entwurf.</strong> Dieser Text beschreibt, was die Seite technisch tut. Vor der Veröffentlichung sollte er einmal rechtlich geprüft werden; die gestrichelt markierten Angaben fehlen noch.</p>
 <h2 class="sub-title">Kurz gesagt</h2>
 <p>Diese Website setzt keine Cookies, nutzt keine Werbedienste und lädt nichts von fremden Servern nach: Schriften, Bilder, Töne und Skripte liegen auf dieser Seite selbst.</p>
 <h2 class="sub-title">Verantwortliche</h2>
