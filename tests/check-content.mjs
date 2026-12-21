@@ -28,6 +28,9 @@ const CHANGED = {
   '@kleine.klangmacher': '@kleineklangmacher',
   // Two songs in one recording, no titles: "Medley aus …".
   'TITEL': 'Medley',
+  // The Musical photo is by Lisa Tihanyi for Musical Inc. (credit added later).
+  'Fotos: Livio Baumgarten (Performance), Caroline Schneider (Dr. Hoch’s Konservatorium, Flambingo-Sinfonie, Müllmonster-Konzert), Silke Gundlach (Sommerserenade), © Alte Oper Frankfurt/Salar Baygan (Alte Oper), privat':
+    'Fotos: Livio Baumgarten (Performance), Caroline Schneider (Dr. Hoch’s Konservatorium, Flambingo-Sinfonie, Müllmonster-Konzert), Silke Gundlach (Sommerserenade), Lisa Tihanyi für Musical Inc. (Musical), © Alte Oper Frankfurt/Salar Baygan (Alte Oper), privat',
   // "Nebenan" won the 3rd prize (certificate of 4 Dec 2026).
   'Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold': '3. Preis im Wettbewerb „Unternehmen: Musik“ 2026 der Hochschule für Musik Detmold, für mein Projekt „Nebenan“',
   // Instagram is an icon now; the word is still read out to screen readers.

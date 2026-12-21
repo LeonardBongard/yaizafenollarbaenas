@@ -16,7 +16,7 @@ export const site = {
   // Mit Adresse (Formspree, Web3Forms, eigener Dienst …) wird direkt gesendet.
   contact: { formEndpoint: process.env.FORM_ENDPOINT || '' },
   credits:
-    'Fotos: Livio Baumgarten (Performance), Caroline Schneider (Dr. Hoch’s Konservatorium, Flambingo-Sinfonie, Müllmonster-Konzert), Silke Gundlach (Sommerserenade), © Alte Oper Frankfurt/Salar Baygan (Alte Oper), privat',
+    'Fotos: Livio Baumgarten (Performance), Caroline Schneider (Dr. Hoch’s Konservatorium, Flambingo-Sinfonie, Müllmonster-Konzert), Silke Gundlach (Sommerserenade), Lisa Tihanyi für Musical Inc. (Musical), © Alte Oper Frankfurt/Salar Baygan (Alte Oper), privat',
 };
 
 // The areas of the site. `page` is the folder in the multi-page version,
