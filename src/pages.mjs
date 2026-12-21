@@ -71,13 +71,10 @@ const impressum = () => html`
 <section class="wrap section legal">
 <p class="kicker">Rechtliches</p>
 <h1 class="section-title section-title--medium">Impressum</h1>
-<p class="draft-note"><strong>Entwurf.</strong> Die gestrichelt markierten Angaben fehlen noch. Ohne ladungsfähige Anschrift darf die Seite in Deutschland nicht online gehen.</p>
 <h2 class="sub-title">Angaben gemäß § 5 DDG</h2>
-<p>${NAME}<br>${todo('STRASSE UND HAUSNUMMER')}<br>${todo('PLZ UND ORT')}</p>
+<p>${NAME}<br>Sprudelhof 11<br>61231 Bad Nauheim</p>
 <h2 class="sub-title">Kontakt</h2>
-<p>E-Mail: <a href="mailto:${site.email}">${site.email}</a><br>Telefon: ${todo('TELEFONNUMMER (ODER ZWEITER SCHNELLER KONTAKTWEG)')}</p>
-<h2 class="sub-title">Umsatzsteuer</h2>
-<p>${todo('KLEINUNTERNEHMERIN NACH § 19 USTG? SONST UST-IDNR.')}</p>
+<p>E-Mail: <a href="mailto:${site.email}">${site.email}</a></p>
 <h2 class="sub-title">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
 <p>${NAME}, Anschrift wie oben</p>
 <h2 class="sub-title">Bildnachweise</h2>
@@ -92,9 +89,9 @@ const datenschutz = () => html`
 <h2 class="sub-title">Kurz gesagt</h2>
 <p>Diese Website setzt keine Cookies, nutzt keine Werbedienste und lädt nichts von fremden Servern nach: Schriften, Bilder, Töne und Skripte liegen auf dieser Seite selbst.</p>
 <h2 class="sub-title">Verantwortliche</h2>
-<p>${NAME}<br>${todo('ANSCHRIFT WIE IM IMPRESSUM')}<br>E-Mail: <a href="mailto:${site.email}">${site.email}</a></p>
+<p>${NAME}<br>Sprudelhof 11<br>61231 Bad Nauheim<br>E-Mail: <a href="mailto:${site.email}">${site.email}</a></p>
 <h2 class="sub-title">Hosting</h2>
-<p>Die Seite wird bei ${todo('HOSTING-ANBIETER')} gehostet. Beim Aufruf verarbeitet der Anbieter technisch notwendige Daten wie die IP-Adresse, den Zeitpunkt des Abrufs und die aufgerufene Seite in Server-Protokollen, um die Seite auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 Buchst. f DSGVO).</p>
+<p>Die Seite wird bei GitHub Pages gehostet, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf verarbeitet der Anbieter technisch notwendige Daten wie die IP-Adresse, den Zeitpunkt des Abrufs und die aufgerufene Seite in Server-Protokollen, um die Seite auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 Buchst. f DSGVO).</p>
 ${site.analytics.endpoint
     ? html`<h2 class="sub-title">Besucherzählung</h2>
 <p>Ich zähle, wie oft Seiten aufgerufen werden, über ${todo('NAME UND SITZ DES ZÄHLDIENSTES')}. Dabei werden keine Cookies gesetzt und nichts in deinem Browser gespeichert; übertragen werden die aufgerufene Seite, die Herkunftsseite, die Bildschirmgröße und technisch bedingt die IP-Adresse, die nicht gespeichert wird (Art. 6 Abs. 1 Buchst. f DSGVO). Wenn dein Browser „Do Not Track“ oder „Global Privacy Control“ sendet, wird nicht gezählt.</p>`
@@ -110,7 +107,7 @@ ${site.contact.formEndpoint
 <h2 class="sub-title">Fotos</h2>
 <p>Wenn du ein Foto, auf dem du oder dein Kind zu sehen ist, entfernt haben möchtest, schreib mir.</p>
 <h2 class="sub-title">Deine Rechte</h2>
-<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei ${todo('ZUSTÄNDIGE AUFSICHTSBEHÖRDE')}.</p>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit in Wiesbaden.</p>
 </section>`;
 
 const notFound = (ctx) => html`
