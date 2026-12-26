@@ -35,12 +35,15 @@ const CHANGED = {
   'Zweite Runde im Unternehmenswettbewerb der Hochschule für Musik Detmold': '3. Preis im Wettbewerb „Unternehmen: Musik“ 2026 der Hochschule für Musik Detmold, für mein Projekt „Nebenan“',
   // Instagram is an icon now; the word is still read out to screen readers.
   'Instagram:': null,
+  // Own domain instead of the gmx address.
+  'kleineklangmacher@gmx.de': 'info@kleineklangmacher.de',
   IMPRESSUM: 'Impressum',
   DATENSCHUTZ: 'Datenschutz',
 };
 
 const LINK_CHANGED = {
   'https://www.instagram.com/kleine.klangmacher/': 'https://www.instagram.com/kleineklangmacher/',
+  'mailto:kleineklangmacher@gmx.de': 'mailto:info@kleineklangmacher.de',
 };
 
 const ALT_CHANGED = {

@@ -374,8 +374,8 @@ ${press(c, { title: 'Die Mäuschen von Wixhausen', source: 'Arheilger Post, 18. 
 // ---------------------------------------------------------------- Kontakt
 
 const mailRow = (subject) => html`<div class="kontakt-row">
-<a class="kontakt-mail" href="mailto:${site.email}?subject=${encodeURIComponent(subject)}" data-track="mail">${icon('mail')}<span>${site.email}</span></a>
-<button type="button" class="copy" data-copy="${site.email}" hidden>Adresse kopieren</button>
+<a class="kontakt-mail" href="mailto:${site.anfrageEmail}?subject=${encodeURIComponent(subject)}" data-track="mail">${icon('mail')}<span>${site.anfrageEmail}</span></a>
+<button type="button" class="copy" data-copy="${site.anfrageEmail}" hidden>Adresse kopieren</button>
 <span class="copy-status" role="status" data-copy-status></span>
 </div>`;
 
@@ -408,7 +408,7 @@ export const kontaktPage = (ctx) => html`
 </div>
 <div class="grid-2 grid-2--gap56">
 <div class="stack-40">
-<form class="form" method="post" action="${site.contact.formEndpoint || '#'}" data-form data-endpoint="${site.contact.formEndpoint}" data-mail="${site.email}" hidden>
+<form class="form" method="post" action="${site.contact.formEndpoint || '#'}" data-form data-endpoint="${site.contact.formEndpoint}" data-mail="${site.anfrageEmail}" hidden>
 <div class="field"><label for="f-name">Dein Name</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
 <div class="field"><label for="f-email">Deine E-Mail-Adresse</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
 <div class="field"><label for="f-thema">Worum geht es?</label><select id="f-thema" name="thema">${THEMEN.map(([value, label]) => html`<option value="${value}">${label}</option>`)}</select></div>
@@ -422,11 +422,11 @@ export const kontaktPage = (ctx) => html`
 <h2 class="sub-title">Fast geschafft: Wie möchtest du senden?</h2>
 <p>Deine Nachricht ist fertig ausgefüllt. Du musst nur noch auf Senden drücken.</p>
 <div class="send-buttons">
-<a class="button" data-way="mail" data-track="senden-mailprogramm" href="mailto:${site.email}">Im Mailprogramm öffnen</a>
+<a class="button" data-way="mail" data-track="senden-mailprogramm" href="mailto:${site.anfrageEmail}">Im Mailprogramm öffnen</a>
 <a class="button button--line" data-way="gmail" data-track="senden-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1" rel="noopener external"><span>In Gmail öffnen</span>${icon('external', 'icon--small')}</a>
 <span class="kontakt-row"><button type="button" class="copy" data-way="copy" data-copy="" hidden>Nachricht kopieren</button><span class="copy-status" role="status" data-copy-status></span></span>
 </div>
-<p class="note">Anderes Postfach? Kopiere die Nachricht und füge sie in eine neue E-Mail an ${site.email} ein.</p>
+<p class="note">Anderes Postfach? Kopiere die Nachricht und füge sie in eine neue E-Mail an ${site.anfrageEmail} ein.</p>
 </div>
 </div>
 <div class="stack-20">

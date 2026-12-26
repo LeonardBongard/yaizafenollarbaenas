@@ -6,7 +6,10 @@ export const site = {
   // Public address of the site, without a trailing slash. Used for canonical
   // links, the sitemap and social previews. Change it when the domain is decided.
   url: process.env.SITE_URL || 'https://kleineklangmacher.de',
-  email: 'kleineklangmacher@gmx.de',
+  // Allgemeine Adresse (Fußzeile, Impressum, Datenschutz).
+  email: 'info@kleineklangmacher.de',
+  // Hierhin gehen Anfragen (Kontaktblock, Kontaktseite, Formular).
+  anfrageEmail: 'anfrage@kleineklangmacher.de',
   instagram: { handle: '@kleineklangmacher', url: 'https://www.instagram.com/kleineklangmacher/' },
   year: 2026,
   // Besucherzählung ohne Cookies. Leer = aus. Erwartet die Zähl-Adresse eines

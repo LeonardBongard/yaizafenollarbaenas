@@ -96,7 +96,7 @@ try {
   await page.goto(`${ORIGIN}/unterricht/`);
   await page.locator('.kontakt [data-copy]').click();
   await settle(page);
-  check('„Adresse kopieren“ legt die Adresse in die Zwischenablage', (await page.evaluate(() => navigator.clipboard.readText())) === 'kleineklangmacher@gmx.de');
+  check('„Adresse kopieren“ legt die Adresse in die Zwischenablage', (await page.evaluate(() => navigator.clipboard.readText())) === 'anfrage@kleineklangmacher.de');
   check('und sagt es („Kopiert“)', (await page.locator('.kontakt [data-copy-status]').textContent()) === 'Kopiert');
   await page.locator('.kontakt a.button').click();
   await page.waitForURL('**/kontakt/?thema=unterricht');
@@ -136,12 +136,12 @@ try {
   check('ohne Formulardienst: drei Wege zum Absenden erscheinen', await ways.isVisible());
   const mailto = decodeURIComponent(await ways.locator('[data-way="mail"]').getAttribute('href'));
   const gmail = decodeURIComponent(await ways.locator('[data-way="gmail"]').getAttribute('href'));
-  check('Mailprogramm-Link trägt Adresse, Betreff und die ganze Nachricht', /^mailto:kleineklangmacher@gmx\.de\?subject=Anfrage über die Website: Konzert oder Workshop&body=Wir suchen ein Kinderkonzert/.test(mailto) && /Kulturamt Musterstadt/.test(mailto), mailto);
-  check('Gmail-Link öffnet eine fertige Nachricht an Yaiza', /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=kleineklangmacher@gmx\.de&su=Anfrage/.test(gmail) && /Kinderkonzert/.test(gmail), gmail);
+  check('Mailprogramm-Link trägt Adresse, Betreff und die ganze Nachricht', /^mailto:anfrage@kleineklangmacher\.de\?subject=Anfrage über die Website: Konzert oder Workshop&body=Wir suchen ein Kinderkonzert/.test(mailto) && /Kulturamt Musterstadt/.test(mailto), mailto);
+  check('Gmail-Link öffnet eine fertige Nachricht an Yaiza', /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=anfrage@kleineklangmacher\.de&su=Anfrage/.test(gmail) && /Kinderkonzert/.test(gmail), gmail);
   await ways.locator('[data-way="copy"]').click();
   await settle(p3);
   const copied = await p3.evaluate(() => navigator.clipboard.readText());
-  check('„Nachricht kopieren“ kopiert Adresse, Betreff und Text', /^An: kleineklangmacher@gmx\.de\nBetreff: Anfrage/.test(copied) && /12\. Juni/.test(copied), copied);
+  check('„Nachricht kopieren“ kopiert Adresse, Betreff und Text', /^An: anfrage@kleineklangmacher\.de\nBetreff: Anfrage/.test(copied) && /12\. Juni/.test(copied), copied);
   await p3.close();
   plain.kill();
 
